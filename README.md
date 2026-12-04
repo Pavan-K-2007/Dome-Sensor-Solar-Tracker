@@ -192,3 +192,14 @@ Drives two stacked `180°` pan-tilt servos via a **PCA9685 (`0x40`)** on an **Ar
 
 - `dome_servo_r4_wifi.ino` — Runs on **Arduino UNO R4 WiFi**: solves 3D Least-Squares sun direction, maps full $360^\circ$ sky dome onto stacked Base (`Ch 0`, `0–180°`) + Tilt (`Ch 1`, `0–180°`, `90° = flat zenith`) servos with `3°` anti-hunting deadband, cloudy-sky flat stow, darkness hold, and instant manual jumper override on Pins `2, 3, 4, 5`.
 - `dome_sensor_esp32_to_r4.ino` — Optional companion ESP32 sketch that keeps streaming `S1..S5` over USB to the web dashboard while simultaneously forwarding to the UNO R4 WiFi over `GPIO 17 (TX2) -> R4 Pin 0 (RX)` (or wireless Wi-Fi UDP when `USE_WIFI_UDP 1`).
+
+---
+
+## 🔬 5-Channel BPW34 Optical-Isolation Dome Package (`dome_sensor_5_bpw34.scad`)
+
+A dedicated two-part FDM mechanical design tailored specifically for **five Vishay BPW34 photodiodes** (`S1 Zenith` + `S2..S5 Cardinal N/E/S/W` at `50°` elevation) with **4× Cross-Shaped Opaque Optical Partitions**:
+
+- `dome_sensor_5_bpw34.scad` — Parametric OpenSCAD source (`render_mode = "assembled" | "exploded" | "dome_only" | "base_only" | "cross_section"`).
+- `dome_sensor_5_dome.stl` — Part 1: Main `Ø68 mm` hemispherical dome with recessed optical bays, `+8.5 mm` proud cross-baffles (leaving `S1` 100% unobstructed), and zero-lead-bend rear-insertion BPW34 pockets.
+- `dome_sensor_5_base.stl` — Part 2: Removable `Ø84 mm` circular mounting base with keyed concentric light-trap spigot, `4× M3` panel mounting holes (`Ø74 mm` PCD), `3× M3` retention screw holes, and `Ø18 mm` center + South radial cable channels.
+- `dome_sensor_5_engineering.html` — Interactive 3D assembled/exploded CAD viewer with direct STL/SCAD downloads.
