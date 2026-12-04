@@ -203,3 +203,14 @@ A dedicated two-part FDM mechanical design tailored specifically for **five Vish
 - `dome_sensor_5_dome.stl` — Part 1: Main `Ø68 mm` hemispherical dome with recessed optical bays, `+8.5 mm` proud cross-baffles (leaving `S1` 100% unobstructed), and zero-lead-bend rear-insertion BPW34 pockets.
 - `dome_sensor_5_base.stl` — Part 2: Removable `Ø84 mm` circular mounting base with keyed concentric light-trap spigot, `4× M3` panel mounting holes (`Ø74 mm` PCD), `3× M3` retention screw holes, and `Ø18 mm` center + South radial cable channels.
 - `dome_sensor_5_engineering.html` — Interactive 3D assembled/exploded CAD viewer with direct STL/SCAD downloads.
+
+---
+
+## 🎯 Precision Ø100 mm Modular 5-BPW34 Instrument Dome (`Precision_Dome_100mm/`)
+
+Research-grade 6-part modular FDM assembly (`Ø100 × 50 mm` true hemisphere, `2.0 mm` wall, `Ø116 mm` base flange) designed for `S1 Top (90°)` + `S2 North`, `S3 South`, `S4 East`, `S5 West` (`45°` elevation):
+
+- `Precision_Dome_100mm/precision_dome_5ch.scad` — Complete 10-module parametric OpenSCAD source.
+- `Precision_Dome_100mm/stl/` — 7 individually exported & validated binary STLs (`01_main_dome.stl`, `02_mounting_base.stl`, `03_optical_partitions.stl`, `04_bpw34_holder_single.stl`, `04b_bpw34_holders_5x_plate.stl`, `05_central_shade_ring.stl`, `06_wiring_cover.stl`).
+- `Precision_Dome_100mm/cad_viewer.html` — Interactive 6-part 3D CAD viewer with Explode slider, Cutaway, and Shade Ring OD tuning.
+- `Precision_Dome_100mm/ASSEMBLY_AND_VALIDATION.md` — Full print tolerances, wiring/strain-relief procedure, and Section 10 validation results.

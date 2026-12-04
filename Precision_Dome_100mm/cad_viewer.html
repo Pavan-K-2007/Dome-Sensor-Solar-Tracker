@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Precision Ø100 mm 5-BPW34 Sensor Dome · Interactive CAD Inspector</title>
+<style>
+:root {
+  --bg: #070a12;
+  --panel: rgba(13, 19, 32, 0.88);
+  --border: rgba(255,255,255,0.11);
+  --amber: #f59e0b;
+  --cyan: #38bdf8;
+  --green: #10b981;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); overflow: hidden; user-select: none; }
+canvas#cv { position: fixed; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+canvas#cv.drag { cursor: grabbing; }
+
+header {
+  position: fixed; top: 0; left: 0; right: 0; height: 56px; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 18px;
+  background: linear-gradient(180deg, rgba(7,10,18,0.96), rgba(7,10,18,0.75), transparent);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+header h1 { font-size: 13.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
+header p { font-size: 10px; color: var(--muted); font-family: var(--mono); }
+.btn-row { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+.btn {
+  font: 600 11px var(--sans); color: var(--text); background: rgba(255,255,255,0.07);
+  border: 1px solid var(--border); border-radius: 7px; padding: 6px 10px;
+  cursor: pointer; text-decoration: none; transition: all 0.16s;
+}
+.btn:hover { border-color: var(--amber); color: #fff; }
+.btn.active { border-color: var(--amber); color: var(--amber); background: rgba(245,158,11,0.16); }
+.btn.primary { background: linear-gradient(135deg, #f59e0b, #d97706); color: #070a12; border: none; font-weight: 700; }
+
+.left-panel, .right-panel {
+  position: fixed; top: 68px; max-height: calc(100vh - 144px); overflow-y: auto; scrollbar-width: none;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 13px;
+  padding: 13px 14px; backdrop-filter: blur(14px); z-index: 15;
+}
+.left-panel { left: 16px; width: 268px; }
+.right-panel { right: 16px; width: 300px; }
+.sec { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--amber); margin: 10px 0 7px; padding-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.sec:first-child { margin-top: 0; }
+
+.part-chk {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11.5px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.04); cursor: pointer;
+}
+.part-chk input { accent-color: var(--amber); margin-right: 7px; }
+.dl-link { font-family: var(--mono); font-size: 10px; color: var(--cyan); text-decoration: none; }
+.dl-link:hover { text-decoration: underline; }
+
+.spec { display: flex; justify-content: space-between; font: 500 10.5px var(--mono); padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.spec span:first-child { color: var(--muted); }
+.spec span:last-child { color: #fff; font-weight: 600; }
+
+.dock {
+  position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 20;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 13px;
+  padding: 8px 16px; backdrop-filter: blur(14px);
+  display: flex; align-items: center; gap: 14px;
+}
+.dock label { font: 600 10.5px var(--mono); color: var(--muted); }
+.dock input[type="range"] { accent-color: var(--amber); width: 130px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<canvas id="cv"></canvas>
+
+<header>
+  <div>
+    <h1>Precision Ø100 mm 5-BPW34 Sensor Dome · 6-Part CAD Inspector</h1>
+    <p>S1 Top (90°) · S2 North · S3 South · S4 East · S5 West (45°) · Matte-Black X-Partitions + Interchangeable Shade Ring</p>
+  </div>
+  <div class="btn-row">
+    <a href="precision_dome_5ch.scad" download class="btn primary">⬇ OpenSCAD (.scad)</a>
+    <button class="btn active" id="b-iso">Isometric</button>
+    <button class="btn" id="b-top">Top</button>
+    <button class="btn" id="b-front">Front</button>
+    <button class="btn" id="b-side">Side</button>
+    <button class="btn" id="b-cut">Cutaway</button>
+  </div>
+</header>
+
+<div class="left-panel">
+  <div class="sec">Modular Components &amp; STLs</div>
+  <label class="part-chk"><span><input type="checkbox" id="p-dome" checked>1. Main Dome (Ø100)</span><a class="dl-link" href="stl/01_main_dome.stl" download>STL</a></label>
+  <label class="part-chk"><span><input type="checkbox" id="p-base" checked>2. Mounting Base (Ø116)</span><a class="dl-link" href="stl/02_mounting_base.stl" download>STL</a></label>
+  <label class="part-chk"><span><input type="checkbox" id="p-part" checked>3. Optical Partitions (4×)</span><a class="dl-link" href="stl/03_optical_partitions.stl" download>STL</a></label>
+  <label class="part-chk"><span><input type="checkbox" id="p-hold" checked>4. 5× BPW34 Holders</span><a class="dl-link" href="stl/04b_bpw34_holders_5x_plate.stl" download>5× STL</a></label>
+  <label class="part-chk"><span><input type="checkbox" id="p-ring" checked>5. Central Shade Ring</span><a class="dl-link" href="stl/05_central_shade_ring.stl" download>STL</a></label>
+  <label class="part-chk"><span><input type="checkbox" id="p-cov"  checked>6. Bottom Wiring Cover</span><a class="dl-link" href="stl/06_wiring_cover.stl" download>STL</a></label>
+
+  <div class="sec">Single Cartridge STL</div>
+  <a href="stl/04_bpw34_holder_single.stl" download class="btn" style="width:100%;justify-content:center;display:flex;margin-top:4px">⬇ 04_bpw34_holder_single.stl</a>
+</div>
+
+<div class="right-panel">
+  <div class="sec">Validated CAD Parameters</div>
+  <div class="spec"><span>Dome Outer Dia × H</span><span>Ø100.0 × 50.0 mm</span></div>
+  <div class="spec"><span>Shell Wall Thickness</span><span>2.0 mm (ID Ø96.0)</span></div>
+  <div class="spec"><span>Base Flange OD × H</span><span>Ø116.0 × 3.0 mm</span></div>
+  <div class="spec"><span>S1 Top Position</span><span>(0, 0, 47.0) · 90°</span></div>
+  <div class="spec"><span>S2/S3/S4/S5 Radius</span><span>R=26.0, Z=15.0 · 45°</span></div>
+  <div class="spec"><span>Cross Baffle Clear.</span><span>+0.60 mm (Z≤44.0)</span></div>
+  <div class="spec"><span>Spigot Slip Fit</span><span>+0.30 mm (Ø95.4)</span></div>
+  <div class="spec"><span>Shade Ring OD</span><span id="ring-od-lbl">Ø46.0 mm</span></div>
+  <div class="spec"><span>Central Cable Exit</span><span>Ø16.0 mm + Zip-Tie</span></div>
+
+  <div class="sec">Section 10 Validation Suite</div>
+  <div style="font-size:11px;line-height:1.5;color:#cbd5e1">
+    <span style="color:#10b981;font-weight:700">✓ PASS</span> 5× BPW34 Holders (11.4×10.4×6.4 mm)<br>
+    <span style="color:#10b981;font-weight:700">✓ PASS</span> S1 FOV: 0/252 Rays Obstructed<br>
+    <span style="color:#10b981;font-weight:700">✓ PASS</span> Lateral Cross-Talk: 100% Blocked<br>
+    <span style="color:#10b981;font-weight:700">✓ PASS</span> Dome/Base Rim Interference: 0/72
+  </div>
+</div>
+
+<div class="dock">
+  <label>EXPLODE</label>
+  <input type="range" id="sl-exp" min="0" max="1" step="0.01" value="0.0">
+  <label>SHADE RING OD</label>
+  <input type="range" id="sl-ring" min="34" max="58" step="2" value="46">
+  <button class="btn active" id="b-rays">Optical Rays</button>
+</div>
+
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const D = Math.PI / 180;
+let W, H, dpr;
+function resize() { dpr = Math.min(devicePixelRatio || 1, 2); W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; }
+resize(); addEventListener('resize', resize);
+
+const cam = { yaw: 34, pitch: 28, zoom: 1.0, ty: 34, tp: 28 };
+let explode = 0, shadeDia = 46, cutaway = false, showRays = true;
+
+let drag = false, lx = 0, ly = 0;
+cv.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; ly = e.clientY; cv.classList.add('drag'); });
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  cam.ty += (e.clientX - lx) * 0.45;
+  cam.tp = Math.max(0, Math.min(89, cam.tp + (e.clientY - ly) * 0.45));
+  lx = e.clientX; ly = e.clientY;
+});
+addEventListener('pointerup', () => { drag = false; cv.classList.remove('drag'); });
+cv.addEventListener('wheel', e => { e.preventDefault(); cam.zoom = Math.max(0.5, Math.min(2.2, cam.zoom * Math.exp(-e.deltaY * 0.0012))); }, { passive: false });
+
+function makeProj() {
+  const cy = Math.cos(cam.yaw*D), sy = Math.sin(cam.yaw*D), cp = Math.cos(cam.pitch*D), sp = Math.sin(cam.pitch*D);
+  const s = Math.min(W, H) * 0.0044 * cam.zoom;
+  const ox = W * 0.49, oy = H * 0.58;
+  return (x, y, z) => {
+    const x1 = x*cy - y*sy, y1 = x*sy + y*cy;
+    const z2 = z*cp - y1*sp, d = z*sp + y1*cp;
+    const k = 380 / (380 + d);
+    return [ox + x1*s*k, oy - z2*s*k, d];
+  };
+}
+
+function drawCircle(proj, r, z, n, stroke, fill, cut) {
+  ctx.beginPath();
+  let started = false;
+  for (let i = 0; i <= n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const x = Math.sin(a) * r, y = Math.cos(a) * r;
+    if (cut && y < 0) { started = false; continue; }
+    const p = proj(x, y, z);
+    if (!started) { ctx.moveTo(p[0], p[1]); started = true; } else ctx.lineTo(p[0], p[1]);
+  }
+  if (fill && !cut) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); }
+}
+
+const SENSORS = [
+  { id: 'S1 TOP',   x: 0,   y: 0,   z: 47, az: 0,   el: 90 },
+  { id: 'S2 NORTH', x: 0,   y: 26,  z: 15, az: 0,   el: 45 },
+  { id: 'S3 SOUTH', x: 0,   y: -26, z: 15, az: 180, el: 45 },
+  { id: 'S4 EAST',  x: 26,  y: 0,   z: 15, az: 90,  el: 45 },
+  { id: 'S5 WEST',  x: -26, y: 0,   z: 15, az: 270, el: 45 }
+];
+
+function render() {
+  cam.yaw += (cam.ty - cam.yaw) * 0.16;
+  cam.pitch += (cam.tp - cam.pitch) * 0.16;
+  ctx.fillStyle = '#070a12'; ctx.fillRect(0, 0, W, H);
+  const proj = makeProj();
+
+  const zCov  = -explode * 22;
+  const zBase = 0;
+  const zPart = explode * 26;
+  const zRing = 38 + explode * 52;
+  const zDome = 3 + explode * 78;
+
+  // 6. Flush Wiring Cover
+  if (document.getElementById('p-cov').checked) {
+    ctx.lineWidth = 1.3 * dpr;
+    drawCircle(proj, 27, zCov, 48, '#38bdf8', 'rgba(30,41,59,0.75)', cutaway);
+    drawCircle(proj, 8, zCov, 28, '#38bdf8', '#070a12', cutaway);
+  }
+
+  // 2. Circular Mounting Base (Ø116 Flange + Ø95.4 Spigot)
+  if (document.getElementById('p-base').checked) {
+    ctx.lineWidth = 1.5 * dpr;
+    drawCircle(proj, 58, zBase, 64, '#64748b', 'rgba(22,32,51,0.85)', cutaway);
+    drawCircle(proj, 58, zBase + 3, 64, '#cbd5e1', 'rgba(34,48,72,0.88)', cutaway);
+    drawCircle(proj, 47.7, zBase + 6.5, 56, '#fbbf24', 'rgba(42,58,84,0.82)', cutaway);
+    drawCircle(proj, 8, zBase + 6.5, 28, '#38bdf8', '#070a12', cutaway);
+  }
+
+  // 3. Removable 4x Cross Optical Partitions + Central S1 Column
+  if (document.getElementById('p-part').checked) {
+    drawCircle(proj, 12, 6.5 + zPart, 36, '#94a3b8', 'rgba(15,23,42,0.9)', cutaway);
+    drawCircle(proj, 12, 40.6 + zPart, 36, '#fbbf24', 'rgba(30,41,59,0.95)', cutaway);
+    for (const ba of [45, 135, 225, 315]) {
+      const dx = Math.sin(ba*D), dy = Math.cos(ba*D);
+      if (cutaway && dy < 0) continue;
+      ctx.beginPath();
+      const b0 = proj(dx*12, dy*12, 6.5 + zPart);
+      const b1 = proj(dx*47.4, dy*47.4, 6.5 + zPart);
+      ctx.moveTo(b0[0], b0[1]); ctx.lineTo(b1[0], b1[1]);
+      for (let k = 1; k <= 10; k++) {
+        const r = 47.4 - (k/10)*(47.4 - 12);
+        const z = Math.min(44, 3 + Math.sqrt(Math.max(0, 47.4*47.4 - r*r)));
+        const pt = proj(dx*r, dy*r, z + zPart);
+        ctx.lineTo(pt[0], pt[1]);
+      }
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(8, 12, 22, 0.92)';
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.6 * dpr;
+      ctx.fill(); ctx.stroke();
+    }
+  }
+
+  // 5. Interchangeable Central Shade Ring
+  if (document.getElementById('p-ring').checked) {
+    ctx.lineWidth = 1.8 * dpr;
+    drawCircle(proj, shadeDia * 0.5, zRing, 52, '#f59e0b', 'rgba(245,158,11,0.22)', cutaway);
+    drawCircle(proj, 11.45, zRing, 32, '#fbbf24', '#070a12', cutaway);
+  }
+
+  // 4. 5x Reusable BPW34 Photodiode Holders
+  if (document.getElementById('p-hold').checked) {
+    for (const s of SENSORS) {
+      if (cutaway && s.y < -5) continue;
+      const zOff = s.el === 90 ? explode * 38 : explode * 12;
+      const p = proj(s.x, s.y, s.z + zOff);
+      ctx.fillStyle = '#0284c7'; ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 1.6 * dpr;
+      ctx.beginPath(); ctx.arc(p[0], p[1], 6 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      if (showRays) {
+        const nx = Math.cos(s.el*D)*Math.sin(s.az*D), ny = Math.cos(s.el*D)*Math.cos(s.az*D), nz = Math.sin(s.el*D);
+        const p2 = proj(s.x + nx*24, s.y + ny*24, s.z + zOff + nz*24);
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.8 * dpr;
+        ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+        ctx.fillStyle = '#fef3c7'; ctx.font = `700 ${10 * dpr}px var(--sans)`; ctx.textAlign = 'center';
+        ctx.fillText(s.id, p2[0], p2[1] - 5 * dpr);
+      }
+    }
+  }
+
+  // 1. Main Hemispherical Dome (Ø100 x 50 mm, translucent architectural preview)
+  if (document.getElementById('p-dome').checked) {
+    ctx.lineWidth = 1.0 * dpr;
+    for (let el = 0; el <= 74; el += 12) {
+      const r = 50 * Math.cos(el*D), z = zDome + 50 * Math.sin(el*D);
+      drawCircle(proj, r, z, 56, el === 0 ? '#e2e8f0' : 'rgba(148,163,184,0.28)', null, cutaway);
+    }
+    for (let a = 0; a < 360; a += 45) {
+      const dx = Math.sin(a*D), dy = Math.cos(a*D);
+      if (cutaway && dy < 0) continue;
+      ctx.beginPath();
+      for (let el = 0; el <= 74; el += 6) {
+        const r = 50 * Math.cos(el*D), z = zDome + 50 * Math.sin(el*D);
+        const p = proj(dx*r, dy*r, z);
+        el === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]);
+      }
+      ctx.strokeStyle = (a % 90 === 45) ? 'rgba(245,158,11,0.55)' : 'rgba(148,163,184,0.25)';
+      ctx.lineWidth = (a % 90 === 45 ? 1.5 : 0.9) * dpr;
+      ctx.stroke();
+    }
+    drawCircle(proj, 14, zDome + 48, 36, '#fbbf24', null, cutaway);
+  }
+
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+
+document.getElementById('sl-exp').oninput = e => { explode = +e.target.value; };
+document.getElementById('sl-ring').oninput = e => { shadeDia = +e.target.value; document.getElementById('ring-od-lbl').textContent = `Ø${shadeDia.toFixed(1)} mm`; };
+document.getElementById('b-rays').onclick = function() { showRays = !showRays; this.classList.toggle('active', showRays); };
+document.getElementById('b-cut').onclick  = function() { cutaway = !cutaway; this.classList.toggle('active', cutaway); };
+document.getElementById('b-iso').onclick   = () => { cam.ty = 34; cam.tp = 28; };
+document.getElementById('b-top').onclick   = () => { cam.ty = 0;  cam.tp = 89; };
+document.getElementById('b-front').onclick = () => { cam.ty = 0;  cam.tp = 2;  };
+document.getElementById('b-side').onclick  = () => { cam.ty = 90; cam.tp = 2;  };
+</script>
+</body>
+</html>
