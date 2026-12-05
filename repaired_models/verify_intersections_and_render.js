@@ -470,10 +470,10 @@ function render6ViewPng(title, subtitle, coloredParts, outPngPath, customViews =
 // =============================================================================
 const modelSpecs = [
   ['01_main_dome.stl',               '01_main_dome_6views.png',               '01_MAIN_DOME.STL - SPHERICAL SHELL (0 WIRE HOLES)', '41,852 TRIS | 0 OPEN EDGES | 0 SELF-INT | MIN WALL 1.15 MM (KEYWAY) / 2.00 MM SHELL', [68, 128, 198], 1.15],
-  ['02_mounting_base.stl',           '02_mounting_base_6views.png',           '02_MOUNTING_BASE.STL - 4X CRADLE DUCTS + CABLE MANIFOLD', '7,588 TRIS | 0 OPEN EDGES | 0 SELF-INT | 4X STADIUM WIRE DUCTS + CRUCIFORM CHANNELS', [88, 142, 206], 1.42],
-  ['03_optical_partitions.stl',      '03_optical_partitions_6views.png',      '03_OPTICAL_PARTITIONS.STL - S1 CHAMFERED WIRE CHIMNEY', '7,376 TRIS | 0 OPEN EDGES | 0 SELF-INT | CHAMFERED 9.4 MM CROWN FUNNEL -> 14 MM BORE', [232, 162, 48], 2.05],
-  ['04_bpw34_holder_single.stl',     '04_bpw34_holder_single_6views.png',     '04_BPW34_HOLDER_SINGLE.STL - CHAMFERED REAR WIRE EXIT', '892 TRIS | 0 OPEN EDGES | 0 SELF-INT | 0.70 MM LEAD WEB + 45-DEG WIRE EXIT BEVEL', [56, 189, 248], 0.70],
-  ['04b_bpw34_holders_5x_plate.stl', '04b_bpw34_holders_5x_plate_6views.png', '04B_BPW34_HOLDERS_5X_PLATE.STL - 5X PRINT PLATE', '4,460 TRIS | 5 MANIFOLD BODIES | 0 OPEN EDGES | 0 SELF-INT | DIMS 71.4 X 10.4 X 6.4 MM', [56, 189, 248], 0.70],
+  ['02_mounting_base.stl',           '02_mounting_base_6views.png',           '02_MOUNTING_BASE.STL - 4X 8.5X5.3 MM DUCTS + MANIFOLD', '7,588 TRIS | 0 OPEN EDGES | 0 SELF-INT | 5.08 MM PITCH COMPATIBLE STADIUM DUCTS', [88, 142, 206], 1.42],
+  ['03_optical_partitions.stl',      '03_optical_partitions_6views.png',      '03_OPTICAL_PARTITIONS.STL - S1 CHAMFERED WIRE CHIMNEY', '7,376 TRIS | 0 OPEN EDGES | 0 SELF-INT | CHAMFERED 9.7 MM CROWN FUNNEL -> 14 MM BORE', [232, 162, 48], 2.05],
+  ['04_bpw34_holder_single.stl',     '04_bpw34_holder_single_6views.png',     '04_BPW34_HOLDER_SINGLE.STL - VISHAY 5.08 MM PITCH FIT', '684 TRIS | 0 OPEN EDGES | 0 SELF-INT | 3.25 MM FLUSH POCKET + SIDE LEAD EARS + 4 MM WEB', [56, 189, 248], 1.85],
+  ['04b_bpw34_holders_5x_plate.stl', '04b_bpw34_holders_5x_plate_6views.png', '04B_BPW34_HOLDERS_5X_PLATE.STL - 5X PRINT PLATE', '3,420 TRIS | 5 MANIFOLD BODIES | 0 OPEN EDGES | 0 SELF-INT | VISHAY BPW34 5.08 MM FIT', [56, 189, 248], 1.85],
   ['05_central_shade_ring.stl',      '05_central_shade_ring_6views.png',      '05_CENTRAL_SHADE_RING.STL - SYMMETRIC GLARE VISOR', '2,304 TRIS | 0 OPEN EDGES | 0 SELF-INT | 4X CENTERED SLOTS | DIMS 46.0 X 46.0 X 4.5 MM', [245, 178, 52], 1.15],
   ['06_wiring_cover.stl',            '06_wiring_cover_6views.png',            '06_WIRING_COVER.STL - DUAL BELLMOUTH + 4X BAFFLE LUGS', '2,904 TRIS | 0 OPEN EDGES | 0 SELF-INT | DUAL 45-DEG EXIT CHAMFER + 4X WIRE GUIDES', [112, 162, 218], 1.50]
 ];

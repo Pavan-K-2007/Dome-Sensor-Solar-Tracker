@@ -78,30 +78,33 @@ shade_ring_collar_h  = 4.5;
 shade_ring_z         = 38.0;
 shade_ring_clear     = 0.25;
 
-// --- Reusable Vishay BPW34 Holder Cartridge (5.4 x 4.4 x 2.0 mm package) ---
+// --- Reusable Vishay BPW34 Holder Cartridge (Datasheet: 5.4 x 4.3 x 3.2 mm, 5.08 mm pitch) ---
 fdm_fit_tol          = 0.25;
 holder_len           = 11.4;
 holder_wid           = 10.4;
 holder_h             = 6.4;
-bpw34_slot_l         = 5.75;
-bpw34_slot_w         = 4.75;
-bpw34_slot_d         = 2.15;
-lead_pitch           = 2.54;                                 // BPW34 standard 0.100" terminal spacing
-lead_slot_dia        = 1.84;                                 // Preserves 0.70 mm solid FDM divider web
-solder_cavity_l      = 7.80;
-solder_cavity_w      = 5.20;
+bpw34_slot_l         = 5.80;                                 // 5.40 mm body + 0.40 mm slip clearance
+bpw34_slot_w         = 4.70;                                 // 4.30 mm body + 0.40 mm slip clearance
+bpw34_slot_d         = 3.25;                                 // Flush seating for 3.20 mm package height!
+bpw34_elbow_span     = 7.30;                                 // Clears side-exiting bent lead elbows (~6.6 mm)
+bpw34_elbow_w        = 2.40;                                 // Y-width of ±X lead-bend drop-in relief ears
+lead_pitch           = 5.08;                                 // Official Vishay BPW34 0.200" (5.08 mm) pin spacing!
+lead_slot_w_x        = 1.50;                                 // Stadium slot X-width [±2.05..±3.55] -> 4.10 mm web!
+lead_slot_w_y        = 2.20;                                 // Stadium slot Y-length
+solder_cavity_l      = 8.10;
+solder_cavity_w      = 5.30;
 dovetail_w           = 11.4;
 dovetail_h           = 2.4;
 
 // --- Configurable BPW34 Wire Pass-Through & Cable Management Parameters (Section 6) ---
 wire_conductor_od    = 1.35;                                 // 26 AWG silicone/PVC insulated hookup wire OD
 wire_heatshrink_od   = 2.05;                                 // Ø2.0 mm heat-shrink sleeve over solder joint
-wire_clearance       = 0.75;                                 // Per-side assembly & bend clearance
-wire_slot_w          = lead_pitch + wire_heatshrink_od + 2.0 * wire_clearance; // 6.09 -> 6.10 mm stadium width
-wire_slot_h          = wire_heatshrink_od + 2.0 * (wire_clearance + 0.30);     // 4.15 mm stadium height
-wire_mouth_chamfer   = 0.60;                                 // 45 deg rounded anti-chafe entry/exit chamfer
+wire_clearance       = 0.65;                                 // Per-side assembly & bend clearance
+wire_slot_w          = 7.40;                                 // Clears 5.08 mm pitch + Ø2.05 mm heat-shrink + tol!
+wire_slot_h          = 4.20;                                 // Rounded stadium minor axis
+wire_mouth_chamfer   = 0.55;                                 // 45 deg rounded anti-chafe entry/exit chamfer (8.50x5.30)
 
-wire_channel_w       = 6.80;                                 // Underside enclosed radial guide channel width
+wire_channel_w       = 8.20;                                 // Underside enclosed radial guide channel width
 wire_channel_d       = 2.15;                                 // Recessed depth above Z=2.50 cover ceiling (2.25 mm clear over cover)
 wire_plenum_dia      = 24.4;                                 // Central underside wire gathering plenum OD
 cable_exit_dia       = 15.6;                                 // Central trunk bundle exit (chamfered to Ø17.0 mm)
@@ -318,36 +321,40 @@ module bpw34_holder_cartridge() {
       }
     }
 
-    // 1. BPW34 Package Pocket + Corner Reliefs + Tweezers Notches
+    // 1. BPW34 Package Pocket (3.25 mm flush depth) + ±X Side Lead-Elbow Drop-In Ears + ±Y Tweezers Notches
     translate([0, 0, holder_h - bpw34_slot_d / 2 + eps])
       cube([bpw34_slot_l, bpw34_slot_w, bpw34_slot_d + 2 * eps], center = true);
+    translate([0, 0, holder_h - bpw34_slot_d / 2 + eps])
+      cube([bpw34_elbow_span, bpw34_elbow_w, bpw34_slot_d + 2 * eps], center = true);
     for (sx = [-1, 1], sy = [-1, 1]) {
       translate([sx * (bpw34_slot_l / 2 - 0.15), sy * (bpw34_slot_w / 2 - 0.15),
                  holder_h - bpw34_slot_d / 2 + eps])
         cylinder(d = 0.85, h = bpw34_slot_d + 2 * eps, center = true, $fn = 24);
     }
     for (sy = [-1, 1]) {
-      translate([0, sy * (bpw34_slot_w / 2 + 0.55), holder_h - 1.0 + eps])
-        cube([2.4, 2.2, 2.2 + 2 * eps], center = true);
+      translate([0, sy * (bpw34_slot_w / 2 + 0.55), holder_h - bpw34_slot_d / 2 + eps])
+        cube([2.4, 2.2, bpw34_slot_d + 2 * eps], center = true);
     }
 
-    // 2. Twin Isolated Lead Channels (0.70 mm solid center web) + Entry/Exit Chamfers
-    for (lx = [-lead_pitch / 2, lead_pitch / 2]) {
-      translate([lx, 0, holder_h / 2])
-        cylinder(d = lead_slot_dia, h = holder_h + 2.0, center = true, $fn = 36);
+    // 2. Twin Isolated 5.08 mm Pitch Lead Slots (X = ±2.80 mm, [±2.05..±3.55] -> 4.10 mm solid divider!)
+    for (sx = [-1, 1]) {
+      translate([sx * 2.80, 0, 2.0])
+        linear_extrude(height = 2.5)
+          rotate([0, 0, 90])
+            stadium_2d(lead_slot_w_y, lead_slot_w_x);
     }
 
-    // 3. Rounded Rear Soldering Cavity + 0.50 mm x 45 deg Anti-Chafe Wire Exit Bevel
-    translate([0, 0, 0.50])
-      linear_extrude(height = 2.30 + eps)
+    // 3. Rounded Rear Soldering Cavity (Z = 0..2.15 mm) + 0.35 mm x 45 deg Anti-Chafe Wire Exit Bevel
+    translate([0, 0, 0.35])
+      linear_extrude(height = 1.80 + eps)
         offset(r = 0.60, $fn = 24)
           square([solder_cavity_l - 1.20, solder_cavity_w - 1.20], center = true);
     hull() {
       translate([0, 0, -eps])
         linear_extrude(height = 0.05)
-          offset(r = 1.10, $fn = 24)
+          offset(r = 0.95, $fn = 24)
             square([solder_cavity_l - 1.20, solder_cavity_w - 1.20], center = true);
-      translate([0, 0, 0.50])
+      translate([0, 0, 0.35])
         linear_extrude(height = 0.05)
           offset(r = 0.60, $fn = 24)
             square([solder_cavity_l - 1.20, solder_cavity_w - 1.20], center = true);
@@ -556,24 +563,25 @@ module mod_wiring_cover() {
 // 3D Preview Visualization of BPW34 Sensor Wire Paths
 module mod_wire_harness_preview() {
   if (show_wire_harness) {
-    // S1 Zenith twisted pair down central chimney
+    // S1 Zenith twisted pair down central chimney (5.08 mm pin pitch -> ±2.54 mm!)
     for (sx = [-1, 1]) {
       color(sx > 0 ? "#ef4444" : "#38bdf8")
-        hull() {
-          translate([sx * 1.27, 0, 42.5]) sphere(d = wire_conductor_od, $fn = 16);
-          translate([sx * 1.27, 0, -6.0]) sphere(d = wire_conductor_od, $fn = 16);
-        }
+        for (seg = [[[sx*2.54,0,42.5],[sx*2.10,0,39.0]], [[sx*2.10,0,39.0],[sx*1.20,0,-6.0]]])
+          hull() {
+            translate(seg[0]) sphere(d = wire_conductor_od, $fn = 16);
+            translate(seg[1]) sphere(d = wire_conductor_od, $fn = 16);
+          }
     }
     // S2..S5 Directional pairs through pedestal ducts -> underside channels -> central exit
     for (az = dir_sensor_angles) {
       orient_az(az) for (sx = [-1, 1]) {
         pts = [
-          [sx * 1.27, 26.8, 15.8],
-          [sx * 1.27, 25.0, 14.0],
-          [sx * 1.27, 20.0,  7.5],
-          [sx * 1.27, 19.0,  3.6],
-          [sx * 1.27,  5.0,  3.4],
-          [sx * 1.27,  3.2, -6.0]
+          [sx * 2.54, 26.8, 15.8],
+          [sx * 2.40, 25.0, 14.0],
+          [sx * 2.00, 20.0,  7.5],
+          [sx * 1.80, 19.0,  3.6],
+          [sx * 1.35,  5.0,  3.4],
+          [sx * 1.10,  3.2, -6.0]
         ];
         color(sx > 0 ? "#f97316" : "#22c55e")
           for (k = [0 : len(pts) - 2]) {

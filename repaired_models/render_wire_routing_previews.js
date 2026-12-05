@@ -506,12 +506,18 @@ const enclosureParts = [
 // Build 5 BPW34 sensors + 10 bare metal leads + 10 26-AWG Ø1.35mm insulated wires!
 const wireAndSensorParts = [];
 
-// Local BPW34 package + silicon die + 2 bare leads inside cartridge frame (0..6.40 mm)
+// Local Vishay BPW34 package (5.4 x 4.3 x 2.0 mm epoxy + side-exiting bent leads @ 5.08 mm pitch, 3.20 mm flush height!)
 function buildLocalBpw34Meshes(stationName) {
-  const pkg = makeBoxMesh(0, 0, 5.32, 5.30, 4.30, 1.90);
-  const die = makeBoxMesh(0, 0, 6.32, 3.00, 3.00, 0.12);
-  const leadL = makeTubeMesh([[-1.27, 0, 4.35], [-1.27, 0, 1.80]], 0.25, 10, false);
-  const leadR = makeTubeMesh([[ 1.27, 0, 4.35], [ 1.27, 0, 1.80]], 0.25, 10, false);
+  // Top of lens sits flush at z = 6.35 mm; epoxy body spans z = 4.35..6.35 mm (resting on lead standoffs at z = 3.15 mm!)
+  const pkg = makeBoxMesh(0, 0, 5.33, 5.36, 4.26, 1.96);
+  const die = makeBoxMesh(0, 0, 6.34, 2.75, 2.75, 0.10);
+  // Real Vishay 94-8383 side-exiting bent leads: exit ±2.68 at z=5.20 -> elbow ±3.12 -> step in to ±2.54 mm (5.08 mm pitch)!
+  const leadL = makeTubeMesh([
+    [-2.50, 0, 5.20], [-3.12, 0, 5.15], [-3.12, 0, 4.10], [-2.54, 0, 3.45], [-2.54, 0, 1.35]
+  ], 0.25, 10, true);
+  const leadR = makeTubeMesh([
+    [ 2.50, 0, 5.20], [ 3.12, 0, 5.15], [ 3.12, 0, 4.10], [ 2.54, 0, 3.45], [ 2.54, 0, 1.35]
+  ], 0.25, 10, true);
   return [
     { ...pkg, baseRGB: [32, 42, 58], name: `${stationName}_Pkg`, station: stationName },
     { ...die, baseRGB: [14, 195, 255], name: `${stationName}_Die`, station: stationName },
@@ -520,22 +526,22 @@ function buildLocalBpw34Meshes(stationName) {
   ];
 }
 
-// 1. Station S1 (Zenith at Z = 40.60)
+// 1. Station S1 (Zenith at Z = 40.60, 5.08 mm pin pitch -> ±2.54 mm!)
 for (const m of buildLocalBpw34Meshes('S1')) {
   wireAndSensorParts.push({ ...transformMesh(m, (x,y,z)=>[x,y,z+40.60], (x,y,z)=>[x,y,z]), baseRGB: m.baseRGB, name: m.name, station: 'S1' });
 }
 for (const [sx, col, tag] of [[-1, [56, 189, 248], 'Cathode'], [1, [244, 63, 94], 'Anode']]) {
   const wire = makeTubeMesh([
-    [sx * 1.27, 0, 42.50],
-    [sx * 1.27, 0, 39.20],
-    [sx * 1.15, 0, 22.00],
-    [sx * 1.05, 0,  4.00],
+    [sx * 2.54, 0, 42.10],
+    [sx * 2.54, 0, 39.60],
+    [sx * 1.60, 0, 32.00],
+    [sx * 1.15, 0,  4.00],
     [sx * 1.05, 0, -9.50]
   ], 0.675, 14, true); // Exact Ø1.35 mm 26 AWG wire!
   wireAndSensorParts.push({ ...wire, baseRGB: col, name: `Wire_S1_${tag}`, station: 'S1' });
 }
 
-// 2. Stations S2..S5 (North=0, South=180, East=90, West=270)
+// 2. Stations S2..S5 (North=0, South=180, East=90, West=270, 5.08 mm pin pitch -> u = ±2.54 mm!)
 const dirColors = [
   [[251, 146, 60], [34, 197, 94]],   // S2 North: Orange (+) / Green (-)
   [[250, 204, 21], [45, 212, 191]],  // S3 South: Yellow (+) / Teal (-)
@@ -557,19 +563,19 @@ const dirColors = [
   }
 
   for (const [sIdx, sx] of [[0, 1], [1, -1]]) {
-    const u = sx * 1.27;
+    const u = sx * 2.54; // Official Vishay BPW34 5.08 mm pin pitch!
     const rawLocal = [
-      [u, 26.0 + 1.95*c45, 15.0 + 1.95*s45], // Inside chamfered rear solder cavity
-      [u, 26.0,            15.0],            // Center of 7.30 x 5.35 mm cradle mouth
-      [u, 25.45,           14.45],           // Coaxial 45-deg shaft (zero pin bend!)
-      [u, 22.10,           10.60],           // Mid-pedestal enclosed duct
-      [u, 19.85,            7.20],           // Dogleg bend through base deck
-      [u, 19.05,            5.05],           // Lower duct throat
-      [u, 18.60,            3.55],           // Smooth sweep into Z=2.50..4.65 cardinal channel
-      [u * 0.90, 11.50,     3.55],           // Guided between raised 45-deg cover lugs
-      [u * 0.80,  5.10,     3.45],           // Central gathering plenum
-      [u * 0.75,  4.30,     1.60],           // Through dual-chamfered Ø15.6 mm cover bellmouth
-      [u * 0.75,  4.10,    -9.50]            // Trunk bundle to tracker electronics bay
+      [u,        26.0 + 1.50*c45, 15.0 + 1.50*s45], // Inside 8.20 x 5.40 mm rear solder cavity
+      [u,        26.0,            15.0],            // Inside 8.50 x 5.30 mm chamfered stadium mouth
+      [u * 0.96, 25.45,           14.45],           // Coaxial 45-deg shaft (7.40 mm stadium core)
+      [u * 0.85, 22.10,           10.60],           // Mid-pedestal enclosed duct
+      [u * 0.78, 19.85,            7.20],           // Dogleg bend through base deck
+      [u * 0.72, 19.05,            5.05],           // Lower duct throat
+      [u * 0.68, 18.60,            3.55],           // Smooth sweep into 8.20 mm cardinal channel
+      [u * 0.55, 11.50,            3.55],           // Guided between raised 45-deg cover lugs
+      [u * 0.45,  5.10,            3.45],           // Central gathering plenum
+      [u * 0.42,  4.30,            1.60],           // Through dual-chamfered Ø15.6 mm cover bellmouth
+      [u * 0.42,  4.10,           -9.50]            // Trunk bundle to tracker electronics bay
     ];
     const worldPts = rawLocal.map(([lx, ly, lz]) => {
       const [wx, wy] = rotXY(lx, ly, az);
@@ -664,68 +670,68 @@ const explodedS2Scene = [
   })),
   ...[ [1, [251,146,60]], [-1, [34,197,94]] ].map(([sx, col]) => ({
     ...makeTubeMesh([
-      [sx*1.27, 26.0 + (1.95+liftDist)*c45, 15.0 + (1.95+liftDist)*s45],
-      [sx*1.27, 26.0, 15.0],
-      [sx*1.27, 22.10, 10.60],
-      [sx*1.27, 19.05, 5.05],
-      [sx*1.27, 12.00, 3.55]
+      [sx*2.54, 26.0 + (1.50+liftDist)*c45, 15.0 + (1.50+liftDist)*s45],
+      [sx*2.54, 26.0, 15.0],
+      [sx*2.15, 22.10, 10.60],
+      [sx*1.80, 19.05, 5.05],
+      [sx*1.40, 12.00, 3.55]
     ], 0.675, 14, true),
     baseRGB: col, name: 'ExpWire'
   }))
 ];
 
-// Single upright holder + BPW34 + wires for isolated rear-exit close-up (Panel 4)
+// Single upright holder + BPW34 + 5.08 mm pitch wires for close-up inspection (Panel 4 & 6)
 const singleHolderInspect = [
   { ...stls['04_bpw34_holder_single.stl'], baseRGB: [56, 178, 232], name: 'SingleHolder' },
   ...buildLocalBpw34Meshes('Single'),
-  { ...makeTubeMesh([[ 1.27, 0, 2.1], [ 1.27, 0, -4.5]], 0.675, 14, false), baseRGB: [251, 146, 60], name: 'W1' },
-  { ...makeTubeMesh([[-1.27, 0, 2.1], [-1.27, 0, -4.5]], 0.675, 14, false), baseRGB: [34, 197, 94], name: 'W2' }
+  { ...makeTubeMesh([[ 2.54, 0, 1.6], [ 2.54, 0, -4.5]], 0.675, 14, false), baseRGB: [251, 146, 60], name: 'W1' },
+  { ...makeTubeMesh([[-2.54, 0, 1.6], [-2.54, 0, -4.5]], 0.675, 14, false), baseRGB: [34, 197, 94], name: 'W2' }
 ];
 
 renderCustomSheetPng(
-  'CLOSE-UP INSPECTION: BPW34 SENSOR HOLDERS, CHAMFERED WIRE EXITS + INTERNAL DUCTS',
-  '3.5X MAGNIFIED VIEWS OF S2 DIRECTIONAL DUCT, S1 CROWN FUNNEL, REAR CAVITY BEVEL + COVER BAFFLES',
+  'VISHAY BPW34 (5.08 MM PITCH, 5.4X4.3X3.2 MM) FIT + WIRE PASS-THROUGH CLOSE-UPS',
+  'VERIFIED ZERO LEAD BENDING: SIDE LEAD-ELBOW EARS (7.7 MM) + 5.08 MM SLOTS (4.0 MM WEB) + 8.5X5.3 MM DUCTS',
   [
     {
-      name: '1. S2 HOLDER + DUCT SECTION (X=0)',
-      yaw: 90, pitch: 6, target: [0, 21.5, 10.8], span: 27.5,
-      parts: fullScene,
-      hideSet: new Set(['01_MainDome', '03_OpticalPartitions']),
-      clipFn: (x, y, z) => x < 0.0 || y < 4.0,
-      caption: 'COAXIAL 45-DEG LEAD EXIT -> SWEPT DOGLEG DUCT -> CHANNEL'
+      name: '1. TOP FIT: BPW34 SEATED IN HOLDER',
+      yaw: 24, pitch: 44, target: [0, 0, 3.8], span: 15.5,
+      parts: singleHolderInspect,
+      caption: 'SIDE BENT LEADS DROP INTO 7.7 MM EARS (0 LEAD BENDING!)'
     },
     {
-      name: '2. EXPLODED S2 HOLDER + STADIUM SLOT',
+      name: '2. EXPLODED S2 + 8.5X5.3 MM MOUTH',
       yaw: 152, pitch: 28, target: [0, 26.5, 16.5], span: 29.0,
       parts: explodedS2Scene,
-      caption: '7.3X5.4 MM CHAMFERED STADIUM PASS-THROUGH ON 45-DEG SEAT'
+      caption: '5.08 MM PITCH WIRES ENTERING 8.5X5.3 MM STADIUM MOUTH'
     },
     {
-      name: '3. S1 ZENITH CROWN FUNNEL (Y=0 CUT)',
+      name: '3. S1 CROWN SECTION (5.08 MM PITCH)',
       yaw: 0, pitch: 8, target: [0, 0, 40.5], span: 28.0,
       parts: fullScene,
       hideSet: new Set(['01_MainDome']),
       clipFn: (x, y, z) => y < 0.0 || z < 26.0,
-      caption: 'S1 HOLDER + CHAMFERED 9.4->8.2 MM CROWN ENTRY FUNNEL'
+      caption: 'SIDE BENT LEADS + 4.0 MM CENTER WEB + 9.7 MM FUNNEL'
     },
     {
-      name: '4. HOLDER REAR ANTI-CHAFE BEVEL',
+      name: '4. HOLDER REAR SOLDER BAY (5.08 MM)',
       yaw: 34, pitch: -34, target: [0, 0, 1.8], span: 16.5,
       parts: singleHolderInspect,
-      caption: 'ROUNDED 8.8X6.2 MM CHAMFERED SOLDER BAY + 0.70 MM WEB'
+      caption: '8.9X6.1 MM BEVELED BAY + 4.00 MM SOLID INSULATING WEB'
     },
     {
-      name: '5. UNDERSIDE PLENUM + DUCT EXITS',
+      name: '5. S2 DUCT CROSS-SECTION (X=0 CUT)',
+      yaw: 90, pitch: 6, target: [0, 21.5, 10.8], span: 27.5,
+      parts: fullScene,
+      hideSet: new Set(['01_MainDome', '03_OpticalPartitions']),
+      clipFn: (x, y, z) => x < 0.0 || y < 4.0,
+      caption: 'FLUSH 3.25 MM POCKET -> SWEPT DOGLEG DUCT -> CHANNEL'
+    },
+    {
+      name: '6. UNDERSIDE 8.2 MM CHANNELS + PLENUM',
       yaw: 180, pitch: -72, target: [0, 0, 3.5], span: 52.0,
       parts: fullScene,
       hideSet: new Set(['06_WiringCover', '01_MainDome']),
-      caption: '4X DUCT BELLMOUTHS + 7.2 MM CHANNELS + ZIP-TIE SLOTS'
-    },
-    {
-      name: '6. WIRING COVER BAFFLE LUGS + EXIT',
-      yaw: 32, pitch: 34, target: [0, 0, 1.5], span: 56.0,
-      parts: [enclosureParts[0]],
-      caption: 'DUAL-CHAMFERED 15.6 MM EXIT + 4X WIRE-SEPARATOR LUGS'
+      caption: '5.08 MM PAIRS CONVERGING CLEANLY IN 8.2 MM CHANNELS'
     }
   ],
   path.join(prevDir, '10_sensor_holder_wire_exit_closeup.png')

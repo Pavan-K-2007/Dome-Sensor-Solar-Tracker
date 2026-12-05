@@ -39,7 +39,7 @@
       "normalMismatch": 0,
       "comps": 1,
       "expectedComps": 1,
-      "volMm3": 53442.94,
+      "volMm3": 53037.45,
       "dims": [
         116,
         116,
@@ -64,7 +64,7 @@
       "normalMismatch": 0,
       "comps": 1,
       "expectedComps": 1,
-      "volMm3": 20808.67,
+      "volMm3": 20794.57,
       "dims": [
         68.49,
         68.49,
@@ -77,10 +77,10 @@
     },
     {
       "file": "04_bpw34_holder_single.stl",
-      "sizeKB": 43.6,
-      "nTris": 892,
-      "verts": 444,
-      "edges": 1338,
+      "sizeKB": 33.5,
+      "nTris": 684,
+      "verts": 340,
+      "edges": 1026,
       "euler": -2,
       "openEdges": 0,
       "nonManifoldEdges": 0,
@@ -89,7 +89,7 @@
       "normalMismatch": 0,
       "comps": 1,
       "expectedComps": 1,
-      "volMm3": 535.3,
+      "volMm3": 511.26,
       "dims": [
         11.4,
         10.4,
@@ -98,14 +98,14 @@
       "watertight": true,
       "manifold": true,
       "selfIntersections": 0,
-      "minWallThicknessMm": 0.7
+      "minWallThicknessMm": 1.85
     },
     {
       "file": "04b_bpw34_holders_5x_plate.stl",
-      "sizeKB": 217.9,
-      "nTris": 4460,
-      "verts": 2220,
-      "edges": 6690,
+      "sizeKB": 167.1,
+      "nTris": 3420,
+      "verts": 1700,
+      "edges": 5130,
       "euler": -10,
       "openEdges": 0,
       "nonManifoldEdges": 0,
@@ -114,7 +114,7 @@
       "normalMismatch": 0,
       "comps": 5,
       "expectedComps": 5,
-      "volMm3": 2676.5,
+      "volMm3": 2556.32,
       "dims": [
         71.4,
         10.4,
@@ -123,7 +123,7 @@
       "watertight": true,
       "manifold": true,
       "selfIntersections": 0,
-      "minWallThicknessMm": 0.7
+      "minWallThicknessMm": 1.85
     },
     {
       "file": "05_central_shade_ring.stl",

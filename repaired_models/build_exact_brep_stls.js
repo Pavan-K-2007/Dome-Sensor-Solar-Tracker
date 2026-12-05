@@ -526,46 +526,73 @@ function buildCentralShadeRing() {
 
 // =============================================================================
 // MODEL 4 & 4b: 04_bpw34_holder_single.stl & 04b_bpw34_holders_5x_plate.stl
+// Exact Vishay BPW34 Fit: 5.4 x 4.3 x 3.2 mm body, 5.08 mm (0.200") pin pitch,
+// ±X side-exiting bent lead-elbow drop-in relief ears (7.70 mm span), flush 3.25 mm pocket!
 // =============================================================================
-function makeBpw34Pocket2D() {
-  // 5.75 x 4.75 mm pocket with R=0.35 corner relief fillets + ±Y tweezers notches (2.4 x 1.2 mm)
-  const hl = 5.75 * 0.5, hw = 4.75 * 0.5;
-  const tw = 1.20, td = 1.15;
-  // Trace strictly CCW starting from bottom-right
+function stadiumVert2D(cx, cy, wx, wy, segsSemi = 8) {
+  const r = wx * 0.5;
+  const dy = Math.max(0.01, (wy - wx) * 0.5);
   const pts = [];
-  const addCornerRelief = (cx, cy, startDeg, endDeg) => {
-    const r = 0.42, segs = 6;
+  for (let i = 0; i <= segsSemi; i++) {
+    const a = (i / segsSemi) * Math.PI;
+    pts.push([cx + r * Math.cos(a), cy + dy + r * Math.sin(a)]);
+  }
+  for (let i = 0; i <= segsSemi; i++) {
+    const a = Math.PI + (i / segsSemi) * Math.PI;
+    pts.push([cx + r * Math.cos(a), cy - dy + r * Math.sin(a)]);
+  }
+  return pts;
+}
+
+function makeBpw34Pocket2D() {
+  // 5.80 x 4.70 mm body pocket + ±X lead-bend drop-in ears (to ±3.85 mm = 7.70 mm span) + ±Y tweezers notches
+  const hl = 5.80 * 0.5, hw = 4.70 * 0.5; // 2.90, 2.35
+  const tw = 1.20, td = 1.15;
+  const ew = 1.30; // Y half-width of ±X lead-bend relief ears
+  const pts = [];
+  const addArc = (cx, cy, r, startDeg, endDeg, segs = 5) => {
     for (let i = 0; i <= segs; i++) {
       const a = (startDeg + (i / segs) * (endDeg - startDeg)) * D;
       pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
     }
   };
 
-  // Bottom wall (-Y) with bottom tweezers notch
+  // 1. Bottom wall (-Y) with tweezers notch
   pts.push([-tw, -hw]);
   pts.push([-tw, -hw - td]);
   pts.push([ tw, -hw - td]);
   pts.push([ tw, -hw]);
-  // Bottom-right corner relief centered near (+hl - 0.15, -hw + 0.15)
-  addCornerRelief(hl - 0.10, -hw + 0.10, -110, 20);
-  // Top-right corner relief
-  addCornerRelief(hl - 0.10,  hw - 0.10, -20, 110);
-  // Top wall (+Y) with top tweezers notch
+  // 2. Bottom-right body locating corner relief + shoulder
+  addArc(hl - 0.08, -hw + 0.08, 0.32, -105, 15, 5);
+  pts.push([hl, -ew]);
+  // 3. Right (+X) lead-elbow drop-in relief ear (reaches X = +3.85 mm)
+  addArc(3.50, -(ew - 0.35), 0.35, -90, 0, 4);
+  addArc(3.50,  (ew - 0.35), 0.35,   0, 90, 4);
+  pts.push([hl,  ew]);
+  // 4. Top-right body locating corner relief
+  addArc(hl - 0.08,  hw - 0.08, 0.32, -15, 105, 5);
+  // 5. Top wall (+Y) with tweezers notch
   pts.push([ tw,  hw]);
   pts.push([ tw,  hw + td]);
   pts.push([-tw,  hw + td]);
   pts.push([-tw,  hw]);
-  // Top-left corner relief
-  addCornerRelief(-hl + 0.10,  hw - 0.10, 70, 200);
-  // Bottom-left corner relief
-  addCornerRelief(-hl + 0.10, -hw + 0.10, 160, 290);
+  // 6. Top-left body locating corner relief + shoulder
+  addArc(-hl + 0.08,  hw - 0.08, 0.32, 75, 195, 5);
+  pts.push([-hl,  ew]);
+  // 7. Left (-X) lead-elbow drop-in relief ear (reaches X = -3.85 mm)
+  addArc(-3.50,  (ew - 0.35), 0.35,  90, 180, 4);
+  addArc(-3.50, -(ew - 0.35), 0.35, 180, 270, 4);
+  pts.push([-hl, -ew]);
+  // 8. Bottom-left body locating corner relief
+  addArc(-hl + 0.08, -hw + 0.08, 0.32, 165, 285, 5);
 
   return pts;
 }
 
 function buildBpw34HolderSingle() {
   const m = new ManifoldMesh();
-  const z0 = 0.00, zCh = 0.50, z1 = 2.40, z2 = 2.80, z3 = 4.25, z4 = 6.40;
+  // z3 = 3.15 -> z4 = 6.40 gives exact 3.25 mm pocket depth for flush 3.20 mm Vishay BPW34 height!
+  const z0 = 0.00, zCh = 0.35, z2 = 2.15, z1 = 2.40, z3 = 3.15, z4 = 6.40;
 
   // Outer dovetail rail (9.80 -> 11.40 mm) & upper body (11.40 x 10.40 mm)
   const out0 = m.addLoop3D(rect2D(0, 0, 9.80, 10.40), z0);
@@ -575,23 +602,24 @@ function buildBpw34HolderSingle() {
   m.addWallBetweenLoops(out0, out1, true);
   m.addWallBetweenLoops(out1, out4, true);
 
-  // Rounded rear soldering cavity (7.80 x 5.20 mm) with 0.50 mm x 45° anti-chafe wire-exit chamfer!
-  const sol0 = m.addLoop3D(roundRect2D(0, 0, 8.80, 6.20, 1.10, 5), z0);
-  const sol1 = m.addLoop3D(roundRect2D(0, 0, 7.80, 5.20, 0.60, 5), zCh);
-  const sol2 = m.addLoop3D(roundRect2D(0, 0, 7.80, 5.20, 0.60, 5), z2);
+  // Rounded rear soldering cavity (8.20 x 5.40 mm) with 0.35 mm x 45° anti-chafe wire-exit bevel!
+  const sol0 = m.addLoop3D(roundRect2D(0, 0, 8.90, 6.10, 0.95, 5), z0);
+  const sol1 = m.addLoop3D(roundRect2D(0, 0, 8.20, 5.40, 0.60, 5), zCh);
+  const sol2 = m.addLoop3D(roundRect2D(0, 0, 8.20, 5.40, 0.60, 5), z2);
   m.addWallBetweenLoops(sol0, sol1, false);
   m.addWallBetweenLoops(sol1, sol2, false);
-  m.addCap(out0, [sol0], false); // Bottom face at Z = 0
+  m.addCap(out0, [sol0], false);
 
-  // Twin isolated circular lead bores (Ø1.84 mm @ X = ±1.27 mm -> 0.70 mm web) + entry/exit chamfers!
-  const leadL2  = m.addLoop3D(circle2D(-1.27, 0, 1.08, 36), z2);
-  const leadR2  = m.addLoop3D(circle2D( 1.27, 0, 1.08, 36), z2);
-  const leadL2b = m.addLoop3D(circle2D(-1.27, 0, 0.92, 36), z2 + 0.16);
-  const leadR2b = m.addLoop3D(circle2D( 1.27, 0, 0.92, 36), z2 + 0.16);
-  const leadL3a = m.addLoop3D(circle2D(-1.27, 0, 0.92, 36), z3 - 0.16);
-  const leadR3a = m.addLoop3D(circle2D( 1.27, 0, 0.92, 36), z3 - 0.16);
-  const leadL3  = m.addLoop3D(circle2D(-1.27, 0, 1.08, 36), z3);
-  const leadR3  = m.addLoop3D(circle2D( 1.27, 0, 1.08, 36), z3);
+  // Twin isolated 5.08 mm pitch stadium lead slots (centered at X = ±2.78 mm, X in [±2.00..±3.56 mm] -> 4.00 mm solid web!)
+  // Clears BOTH 5.08 mm (0.200") PCB-pitch pins (±2.54 mm) AND unformed factory leads (±3.00 mm) without bending!
+  const leadL2  = m.addLoop3D(stadiumVert2D(-2.78, 0, 1.56, 2.00, 8), z2);
+  const leadR2  = m.addLoop3D(stadiumVert2D( 2.78, 0, 1.56, 2.00, 8), z2);
+  const leadL2b = m.addLoop3D(stadiumVert2D(-2.78, 0, 1.36, 1.80, 8), z2 + 0.12);
+  const leadR2b = m.addLoop3D(stadiumVert2D( 2.78, 0, 1.36, 1.80, 8), z2 + 0.12);
+  const leadL3a = m.addLoop3D(stadiumVert2D(-2.78, 0, 1.36, 1.80, 8), z3 - 0.12);
+  const leadR3a = m.addLoop3D(stadiumVert2D( 2.78, 0, 1.36, 1.80, 8), z3 - 0.12);
+  const leadL3  = m.addLoop3D(stadiumVert2D(-2.78, 0, 1.56, 2.00, 8), z3);
+  const leadR3  = m.addLoop3D(stadiumVert2D( 2.78, 0, 1.56, 2.00, 8), z3);
 
   m.addCap(sol2, [leadL2, leadR2], false);
   m.addWallBetweenLoops(leadL2,  leadL2b, false);
@@ -601,7 +629,7 @@ function buildBpw34HolderSingle() {
   m.addWallBetweenLoops(leadR2b, leadR3a, false);
   m.addWallBetweenLoops(leadR3a, leadR3,  false);
 
-  // Upper BPW34 Pocket (z3 -> z4)
+  // Upper BPW34 Pocket (z3 = 3.15 -> z4 = 6.40)
   const pPts = makeBpw34Pocket2D();
   const pck3 = m.addLoop3D(pPts, z3);
   const pck4 = m.addLoop3D(pPts, z4);
@@ -874,12 +902,12 @@ function buildOpticalPartitions() {
   const rTipAt = zP => Math.sqrt(Math.max(16*16, R_SPH*R_SPH - (zP - zSphere)*(zP - zSphere)));
   const zFoot = 1.30, zTaper = 31.60, zNeck = 32.50, zCrown = 35.10, zTop = 38.50;
 
-  // Inner central wire chimney with flared 45° bottom bellmouth & chamfered S1 crown funnel!
+  // Inner central wire chimney with flared 45° bottom bellmouth & chamfered S1 crown funnel (Ø9.7 -> Ø8.6 mm for 5.08 mm pitch)!
   const chim0   = m.addLoop3D(circle2D(0, 0, 7.60, 72), 0.00);
   const chim0b  = m.addLoop3D(circle2D(0, 0, 7.00, 72), 0.60);
   const chim1   = m.addLoop3D(circle2D(0, 0, 7.00, 72), zTaper);
-  const chim2   = m.addLoop3D(circle2D(0, 0, 4.10, 72), zCrown - 0.60);
-  const chimTop = m.addLoop3D(circle2D(0, 0, 4.70, 72), zCrown);
+  const chim2   = m.addLoop3D(circle2D(0, 0, 4.30, 72), zCrown - 0.55);
+  const chimTop = m.addLoop3D(circle2D(0, 0, 4.85, 72), zCrown);
   m.addWallBetweenLoops(chim0,  chim0b,  false);
   m.addWallBetweenLoops(chim0b, chim1,   false);
   m.addWallBetweenLoops(chim1,  chim2,   false);
@@ -1009,9 +1037,8 @@ function buildMountingBase() {
   m.addCap(flg0, [covRec0, ...trkBot, ...domBot], false);
 
   // 5. Cruciform Underside Cable-Routing Manifold (Z = 2.50 -> 4.65 mm: 2.25 mm height above 2.40 mm cover!)
-  //    Central Ø24.40 mm gathering plenum + 4x 7.20 mm wide cardinal channels (N, E, S, W out to R = 23.20 mm).
-  //    Keeps the 4 diagonal bosses (including 45°/225° M3 cover screw bosses!) completely solid & isolated from wires!
-  const manifPts = makeCardinalManifold2D(12.20, 23.20, 3.60, 14);
+  //    Central Ø24.40 mm gathering plenum + 4x 8.20 mm wide cardinal channels (clears 5.08 mm pitch wires easily!).
+  const manifPts = makeCardinalManifold2D(12.20, 23.40, 4.10, 14);
   const manifBot = m.addLoop3D(manifPts, zCov);
   const manifTop = m.addLoop3D(manifPts, zManif);
   m.addWallBetweenLoops(manifBot, manifTop, false);
@@ -1110,17 +1137,15 @@ function buildMountingBase() {
       return [lx, mv];
     };
 
-    // Swept 6-slice rounded-stadium wire pass-through duct:
-    // Starts at Z = 4.65 mm inside the cardinal manifold channel (bellmouth 6.10 x 4.40 mm),
-    // sweeps smoothly upward & outward into the 45° BPW34 lead exit axis (6.10 x 4.15 mm),
-    // and flares via a 0.60 mm x 45° anti-chafe chamfer (7.30 x 5.35 mm) onto pedSeat (w = 0)!
+    // Swept 6-slice rounded-stadium wire pass-through duct (widened to 7.40 mm for 5.08 mm BPW34 pin pitch!):
+    // Flares via a 0.55 mm x 45° anti-chafe chamfer (8.50 x 5.30 mm) onto pedSeat (w = 0)!
     const ductSpec = [
-      [19.00,               zManif,              0.0, 6.10, 4.40],
-      [19.05,               zManif + 0.40,       4.0, 5.50, 3.80],
-      [19.85,               7.20,               22.0, 5.70, 3.90],
-      [22.10,              10.60,               42.0, 5.90, 4.00],
-      [26.0 - 0.60 * c45,  15.0 - 0.60 * s45,   45.0, 6.10, 4.15],
-      [26.0,               15.0,                45.0, 7.30, 5.35]
+      [19.00,               zManif,              0.0, 7.50, 4.40],
+      [19.05,               zManif + 0.40,       4.0, 6.90, 3.90],
+      [19.85,               7.20,               22.0, 7.10, 4.00],
+      [22.10,              10.60,               42.0, 7.25, 4.10],
+      [26.0 - 0.55 * c45,  15.0 - 0.55 * s45,   45.0, 7.40, 4.20],
+      [26.0,               15.0,                45.0, 8.50, 5.30]
     ];
 
     const ductLoops = ductSpec.map(([cy, cz, tiltDeg, wU, hS]) => {
