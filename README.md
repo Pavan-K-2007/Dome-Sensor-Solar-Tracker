@@ -119,51 +119,6 @@ If $\text{Spread} < 0.20$, light is diffuse (cloudy). The tracker stows the sola
 
 ---
 
-## 🖨 3D Printable Enclosure (9 Sensors)
-
-A custom hollow hemispherical dome model has been designed for 3D printing, featuring receptacles for **9 photodiodes** (BPW34 / 5mm PIN sensors):
-
-- **Model Files:**
-  - `dome_sensor_9.stl` – Pre-generated slice-ready binary STL mesh (128k+ triangles).
-  - `dome_sensor_9.scad` – Fully parametric OpenSCAD source code.
-  - `view_3d_dome.html` – Interactive in-browser 3D CAD preview with dimensions and STL download.
-  - `generate_stl.js` – Standalone Node.js SDF generator script.
-
-### 📐 Mechanical Specifications
-| Parameter | Value | Notes |
-|---|---|---|
-| **Outer Diameter** | 70.0 mm | Compact spherical hemisphere |
-| **Wall Thickness** | 3.2 mm | Rigid structural shell |
-| **Inner Cavity** | 63.6 mm | Roomy internal wiring chamber |
-| **Mounting Flange** | 88.0 mm dia, 3.5 mm thick | Base mounting rim |
-| **Mounting Bolts** | 4× M3 holes on 78 mm PCD | Standard M3 chassis mount |
-| **Bottom Cable Port** | Ø 28.0 mm | Central opening for sensor wire bundle |
-| **Photodiode Port** | Ø 6.4 mm through-aperture | Accommodates light & leads |
-| **Sensor Recess** | 5.6 mm × 4.6 mm × 1.8 mm | Flush pocket seat for BPW34 |
-
-### 🧭 9-Sensor Coordinate Layout
-| Sensor | Orientation | Azimuth ($\theta$) | Elevation ($\phi$) | Role |
-|---|---|---|---|---|
-| **S1** | Zenith (Top) | $0^\circ$ | $90^\circ$ | Noon / Overhead sun |
-| **S2** | North | $0^\circ$ | $60^\circ$ | Upper hemisphere tracking |
-| **S3** | East | $90^\circ$ | $60^\circ$ | Morning tracking |
-| **S4** | South | $180^\circ$ | $60^\circ$ | Upper hemisphere tracking |
-| **S5** | West | $270^\circ$ | $60^\circ$ | Afternoon tracking |
-| **S6** | North-East | $45^\circ$ | $30^\circ$ | Low-angle morning transition |
-| **S7** | South-East | $135^\circ$ | $30^\circ$ | Horizon morning sunrise capture |
-| **S8** | South-West | $225^\circ$ | $30^\circ$ | Horizon evening sunset capture |
-| **S9** | North-West | $315^\circ$ | $30^\circ$ | Low-angle evening transition |
-
-### 🛠 Recommended 3D Printing Slicer Settings
-- **Print Orientation:** Flat base facing down on build plate (0° overhang, completely stable).
-- **Supports:** **None required** (self-supporting dome curvature and sensor holes).
-- **Material:** PETG or ASA (recommended for outdoor UV/weather resistance) or PLA (for indoor prototypes).
-- **Layer Height:** `0.20 mm` (or `0.16 mm` for ultra-smooth dome finish).
-- **Perimeters / Walls:** `3 to 4 walls` (ensures the 3.2 mm shell is nearly 100% solid plastic).
-- **Infill:** `20% - 30% Gyroid` or `Grid`.
-
----
-
 ## 🌐 Multi-Dome Solar Farm Digital Twin (`solar_farm.html`)
 
 A standalone utility-scale SCADA simulator (`solar_farm.html`) models an entire **151.2 kWp solar farm (36 tracker tables across 4 quadrants)** governed by **4× 9-Photodiode Dome Sensor Masts** (`DOME-A` through `DOME-D`):
@@ -186,31 +141,27 @@ An interactive grid-based simulator (`solar_farm_builder.html`) where anyone can
 
 ---
 
-## ⚙️ Dual-Axis Stacked Servo Firmware (`dome_servo_r4_wifi.ino`)
+## ⚙️ Dual-Axis Stacked Servo Firmware (`dome_servo_r4_wifi/` & `dome_sensor_esp32_to_r4/`)
 
 Drives two stacked `180°` pan-tilt servos via a **PCA9685 (`0x40`)** on an **Arduino UNO R4 WiFi**, linked to the **ESP32 Dome Sensor**:
 
-- `dome_servo_r4_wifi.ino` — Runs on **Arduino UNO R4 WiFi**: solves 3D Least-Squares sun direction, maps full $360^\circ$ sky dome onto stacked Base (`Ch 0`, `0–180°`) + Tilt (`Ch 1`, `0–180°`, `90° = flat zenith`) servos with `3°` anti-hunting deadband, cloudy-sky flat stow, darkness hold, and instant manual jumper override on Pins `2, 3, 4, 5`.
-- `dome_sensor_esp32_to_r4.ino` — Optional companion ESP32 sketch that keeps streaming `S1..S5` over USB to the web dashboard while simultaneously forwarding to the UNO R4 WiFi over `GPIO 17 (TX2) -> R4 Pin 0 (RX)` (or wireless Wi-Fi UDP when `USE_WIFI_UDP 1`).
+- `dome_servo_r4_wifi/dome_servo_r4_wifi.ino` — Runs on **Arduino UNO R4 WiFi**: solves 3D Least-Squares sun direction, maps full $360^\circ$ sky dome onto stacked Base (`Ch 0`, `0–180°`) + Tilt (`Ch 1`, `0–180°`, `90° = flat zenith`) servos with `3°` anti-hunting deadband, cloudy-sky flat stow, darkness hold, web manual override, and jumper override on Pins `2, 3, 4, 5`.
+- `dome_sensor_esp32_to_r4/dome_sensor_esp32_to_r4.ino` — Companion ESP32 sketch streaming `S1..S5` over Wi-Fi UDP / Serial to the UNO R4 WiFi and live web dashboard.
 
 ---
 
-## 🔬 5-Channel BPW34 Optical-Isolation Dome Package (`dome_sensor_5_bpw34.scad`)
+## 🎯 Precision Ø100 mm Modular 5-BPW34 Instrument Dome (`Precision_Dome_100mm/` & `repaired_models/`)
 
-A dedicated two-part FDM mechanical design tailored specifically for **five Vishay BPW34 photodiodes** (`S1 Zenith` + `S2..S5 Cardinal N/E/S/W` at `50°` elevation) with **4× Cross-Shaped Opaque Optical Partitions**:
+Watertight 2-manifold 6-part modular FDM assembly (`Ø100 × 50 mm` true hemisphere, `2.0 mm` wall, `Ø116 mm` base flange) engineered for `S1 Top (90°)` + `S2 North`, `S3 South`, `S4 East`, `S5 West` (`45°` elevation) with **enclosed pedestal wire pass-through ducts** and **cruciform underside cable management**:
 
-- `dome_sensor_5_bpw34.scad` — Parametric OpenSCAD source (`render_mode = "assembled" | "exploded" | "dome_only" | "base_only" | "cross_section"`).
-- `dome_sensor_5_dome.stl` — Part 1: Main `Ø68 mm` hemispherical dome with recessed optical bays, `+8.5 mm` proud cross-baffles (leaving `S1` 100% unobstructed), and zero-lead-bend rear-insertion BPW34 pockets.
-- `dome_sensor_5_base.stl` — Part 2: Removable `Ø84 mm` circular mounting base with keyed concentric light-trap spigot, `4× M3` panel mounting holes (`Ø74 mm` PCD), `3× M3` retention screw holes, and `Ø18 mm` center + South radial cable channels.
-- `dome_sensor_5_engineering.html` — Interactive 3D assembled/exploded CAD viewer with direct STL/SCAD downloads.
-
----
-
-## 🎯 Precision Ø100 mm Modular 5-BPW34 Instrument Dome (`Precision_Dome_100mm/`)
-
-Research-grade 6-part modular FDM assembly (`Ø100 × 50 mm` true hemisphere, `2.0 mm` wall, `Ø116 mm` base flange) designed for `S1 Top (90°)` + `S2 North`, `S3 South`, `S4 East`, `S5 West` (`45°` elevation):
-
-- `Precision_Dome_100mm/precision_dome_5ch.scad` — Complete 10-module parametric OpenSCAD source.
-- `Precision_Dome_100mm/stl/` — 7 individually exported & validated binary STLs (`01_main_dome.stl`, `02_mounting_base.stl`, `03_optical_partitions.stl`, `04_bpw34_holder_single.stl`, `04b_bpw34_holders_5x_plate.stl`, `05_central_shade_ring.stl`, `06_wiring_cover.stl`).
-- `Precision_Dome_100mm/cad_viewer.html` — Interactive 6-part 3D CAD viewer with Explode slider, Cutaway, and Shade Ring OD tuning.
-- `Precision_Dome_100mm/ASSEMBLY_AND_VALIDATION.md` — Full print tolerances, wiring/strain-relief procedure, and Section 10 validation results.
+- `repaired_models/stl/` & `Precision_Dome_100mm/stl/` — 7 exact B-Rep validated binary STLs (`0` open edges, `0` non-manifold edges, `0` self-intersections, `0` wire/assembly interferences):
+  - `01_main_dome.stl` — Smooth hemispherical dome with `Ø28 mm` zenith aperture, `4×` quadrant optical windows, and `4×` M3 perimeter tabs (`0` wire holes).
+  - `02_mounting_base.stl` — `Ø116 mm` flange, North-keyed spigot, `4× 45°` dovetail cradles with chamfered `7.3 × 5.35 mm` stadium wire ducts, and cruciform `4`-channel underside manifold.
+  - `03_optical_partitions.stl` — `4×` matte-black cross baffles + central `S1` column with chamfered `Ø9.4 -> Ø8.2 mm` crown wire funnel.
+  - `04_bpw34_holder_single.stl` & `04b_bpw34_holders_5x_plate.stl` — Slide-in `60°` dovetail cartridges with `0.70 mm` anti-short lead divider web and `45°` chamfered rear solder bay.
+  - `05_central_shade_ring.stl` — Symmetric drop-in glare visor (`Ø46 mm` OD, `4×` centered radial slots).
+  - `06_wiring_cover.stl` — Flush `Ø54 mm` underside cover with dual-chamfered `Ø15.6 mm` trunk bellmouth and `4×` wire-separator baffle lugs.
+- `repaired_models/precision_dome_5ch_repaired.scad` & `Precision_Dome_100mm/precision_dome_5ch.scad` — Parametric OpenSCAD CAD source with configurable wire-routing parameters.
+- `repaired_models/meshy_assembled_dome_repaired.obj` — Non-decimated 10-body assembled multi-object OBJ.
+- `repaired_models/previews/` & `repaired_models/reports/` — Multi-angle 6-view renders, `3.5×` holder/duct section close-ups, wire-routing schematic (`11_wire_routing_diagram.svg`), and validation/dimensional/print reports.
+- `Precision_Dome_100mm/cad_viewer.html` — Interactive 6-part 3D CAD viewer.

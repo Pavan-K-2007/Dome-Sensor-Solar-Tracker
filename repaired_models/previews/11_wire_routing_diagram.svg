@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="Segoe UI, system-ui, sans-serif">
+  <rect width="1200" height="720" fill="#080d17"/>
+  <text x="28" y="38" fill="#f8fafc" font-size="20" font-weight="700">BPW34 SENSOR WIRE-ROUTING ARCHITECTURE &amp; CROSS-SECTION DIAGRAM</text>
+  <text x="28" y="60" fill="#94a3b8" font-size="13">All 5 sensor twisted pairs route internally via chamfered light-blocking passages directly to the tracker electronics bay (0 external dome holes)</text>
+
+  <!-- LEFT PANEL: MERIDIAN CROSS-SECTION SCHEMATIC -->
+  <rect x="24" y="78" width="700" height="616" rx="10" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="44" y="106" fill="#fbbf24" font-size="14" font-weight="700" font-family="Consolas, monospace">A. VERTICAL MERIDIAN CROSS-SECTION (S2 NORTH / S1 ZENITH / S3 SOUTH)</text>
+
+  <!-- Dome Shell Arcs -->
+  <path d="M 134 450 A 240 240 0 0 1 298 224 L 306 234 A 228 228 0 0 0 146 450 Z" fill="#2b4c7e" stroke="#60a5fa" stroke-width="1.2"/>
+  <path d="M 614 450 A 240 240 0 0 0 450 224 L 442 234 A 228 228 0 0 1 602 450 Z" fill="#2b4c7e" stroke="#60a5fa" stroke-width="1.2"/>
+  <text x="530" y="255" fill="#93c5fd" font-size="11" font-weight="600">01_main_dome (0 wire holes!)</text>
+
+  <!-- Base Flange & Deck -->
+  <rect x="96" y="450" width="556" height="22" rx="2" fill="#334155" stroke="#64748b"/>
+  <!-- Left & Right Pedestals with Swept Internal Wire Ducts -->
+  <polygon points="196,450 294,450 294,404 236,346 196,450" fill="#3b5275" stroke="#94a3b8"/>
+  <polygon points="552,450 454,450 454,404 512,346 552,450" fill="#3b5275" stroke="#94a3b8"/>
+  <!-- Cutout of swept rounded-stadium ducts inside pedestals -->
+  <path d="M 255 372 L 274 391 Q 282 412 282 436 L 282 456 L 266 456 L 266 434 Q 266 416 258 402 L 243 384 Z" fill="#090d16" stroke="#fbbf24" stroke-dasharray="3,2"/>
+  <path d="M 493 372 L 474 391 Q 466 412 466 436 L 466 456 L 482 456 L 482 434 Q 482 416 490 402 L 505 384 Z" fill="#090d16" stroke="#fbbf24" stroke-dasharray="3,2"/>
+
+  <!-- Underside Cruciform Channels + 06_wiring_cover -->
+  <rect x="244" y="454" width="260" height="14" fill="#090d16"/>
+  <rect x="244" y="468" width="96" height="12" fill="#476894" stroke="#93c5fd"/>
+  <rect x="408" y="468" width="96" height="12" fill="#476894" stroke="#93c5fd"/>
+  <!-- Raised baffle lugs -->
+  <rect x="328" y="461" width="10" height="7" fill="#60a5fa"/>
+  <rect x="410" y="461" width="10" height="7" fill="#60a5fa"/>
+
+  <!-- Central Partition Column & Chimney -->
+  <rect x="330" y="252" width="22" height="198" fill="#b4781e" stroke="#fbbf24"/>
+  <rect x="396" y="252" width="22" height="198" fill="#b4781e" stroke="#fbbf24"/>
+  <rect x="352" y="252" width="44" height="202" fill="#090d16"/>
+  <!-- Shade Ring -->
+  <rect x="296" y="266" width="34" height="10" fill="#f59e0b"/>
+  <rect x="418" y="266" width="34" height="10" fill="#f59e0b"/>
+
+  <!-- 3 Sensor Cartridges (S2 Left, S1 Top, S3 Right) -->
+  <rect x="348" y="222" width="52" height="30" rx="3" fill="#0284c7" stroke="#bae6fd"/>
+  <text x="374" y="213" fill="#38bdf8" font-size="12" font-weight="700" text-anchor="middle">S1 (Zenith +Z)</text>
+
+  <g transform="translate(248,365) rotate(-45)">
+    <rect x="-26" y="-30" width="52" height="30" rx="3" fill="#0284c7" stroke="#bae6fd"/>
+  </g>
+  <text x="182" y="330" fill="#fb923c" font-size="12" font-weight="700">S2 (North 45°)</text>
+
+  <g transform="translate(500,365) rotate(45)">
+    <rect x="-26" y="-30" width="52" height="30" rx="3" fill="#0284c7" stroke="#bae6fd"/>
+  </g>
+  <text x="515" y="330" fill="#facc15" font-size="12" font-weight="700">S3 (South 45°)</text>
+
+  <!-- WIRE PATHS WITH ARROWS -->
+  <!-- S1 Red/Blue Pair -->
+  <path d="M 369 242 L 369 555" stroke="#f43f5e" stroke-width="3.5" fill="none"/>
+  <path d="M 379 242 L 379 555" stroke="#38bdf8" stroke-width="3.5" fill="none"/>
+
+  <!-- S2 Orange/Green Pair -->
+  <path d="M 238 358 L 266 386 Q 274 405 274 434 L 274 461 L 356 461 Q 361 461 361 474 L 361 555" stroke="#fb923c" stroke-width="3.5" fill="none"/>
+  <path d="M 243 353 L 271 381 Q 278 402 278 434 L 278 465 L 352 465 Q 357 465 357 478 L 357 555" stroke="#22c55e" stroke-width="2.5" fill="none" stroke-dasharray="5,3"/>
+
+  <!-- S3 Yellow/Teal Pair -->
+  <path d="M 510 358 L 482 386 Q 474 405 474 434 L 474 461 L 392 461 Q 387 461 387 474 L 387 555" stroke="#facc15" stroke-width="3.5" fill="none"/>
+  <path d="M 505 353 L 477 381 Q 470 402 470 434 L 470 465 L 396 465 Q 391 465 391 478 L 391 555" stroke="#2dd4bf" stroke-width="2.5" fill="none" stroke-dasharray="5,3"/>
+
+  <!-- Electronics Compartment Box Below -->
+  <rect x="254" y="555" width="240" height="96" rx="8" fill="#111827" stroke="#38bdf8" stroke-width="1.8"/>
+  <text x="374" y="584" fill="#f8fafc" font-size="13" font-weight="700" text-anchor="middle">TRACKER ELECTRONICS COMPARTMENT</text>
+  <text x="374" y="606" fill="#94a3b8" font-size="11" text-anchor="middle">5-Ch Transimpedance Amplifier (TIA)</text>
+  <text x="374" y="625" fill="#38bdf8" font-size="11" text-anchor="middle">ESP32 ADC -&gt; Wi-Fi -&gt; Arduino UNO R4 PCA9685</text>
+
+  <!-- Callout Labels -->
+  <text x="58" y="395" fill="#fcd34d" font-size="11">Chamfered 7.3x5.4 mm</text>
+  <text x="58" y="410" fill="#fcd34d" font-size="11">stadium pass-through</text>
+  <line x1="185" y1="400" x2="255" y2="382" stroke="#fcd34d" stroke-width="1"/>
+
+  <text x="58" y="498" fill="#93c5fd" font-size="11">Cruciform 7.2x2.25 mm</text>
+  <text x="58" y="513" fill="#93c5fd" font-size="11">enclosed base channels</text>
+  <line x1="192" y1="500" x2="295" y2="462" stroke="#93c5fd" stroke-width="1"/>
+
+  <text x="488" y="504" fill="#cbd5e1" font-size="11">06_wiring_cover with dual 45°</text>
+  <text x="488" y="519" fill="#cbd5e1" font-size="11">bellmouth (Ø15.6 mm exit)</text>
+  <line x1="482" y1="506" x2="412" y2="476" stroke="#cbd5e1" stroke-width="1"/>
+
+  <!-- RIGHT PANEL: UNDERSIDE TOPOLOGICAL PLAN DIAGRAM -->
+  <rect x="744" y="78" width="432" height="616" rx="10" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="764" y="106" fill="#fbbf24" font-size="14" font-weight="700" font-family="Consolas, monospace">B. UNDERSIDE MANIFOLD PLAN VIEW</text>
+
+  <g transform="translate(960, 345)">
+    <!-- Base Flange Ø116 -->
+    <circle r="175" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+    <!-- Cover Recess Ø54.6 -->
+    <circle r="112" fill="#27364f" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <!-- Cruciform Manifold (Plenum + 4 Cardinal Channels) -->
+    <rect x="-18" y="-95" width="36" height="190" rx="14" fill="#090d16" stroke="#38bdf8" stroke-width="1.4"/>
+    <rect x="-95" y="-18" width="190" height="36" rx="14" fill="#090d16" stroke="#38bdf8" stroke-width="1.4"/>
+    <circle r="50" fill="#090d16" stroke="#38bdf8" stroke-width="1.4"/>
+
+    <!-- 4 Pedestal Duct Bottom Bellmouths -->
+    <rect x="-12" y="-86" width="24" height="16" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+    <rect x="-12" y="70"  width="24" height="16" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+    <rect x="70"  y="-12" width="16" height="24" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+    <rect x="-86" y="-12" width="16" height="24" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+
+    <!-- 2 Isolated M3 Cover Screw Bosses at 45 & 225 deg -->
+    <circle cx="65" cy="-65" r="8" fill="#090d16" stroke="#f87171" stroke-width="1.8"/>
+    <circle cx="-65" cy="65" r="8" fill="#090d16" stroke="#f87171" stroke-width="1.8"/>
+    <text x="78" y="-62" fill="#fca5a5" font-size="10">M3 Boss (Isolated)</text>
+
+    <!-- 4 Raised Cover Baffle Lugs at 45/135/225/315 -->
+    <path d="M 22 -32 A 39 39 0 0 1 32 -22" stroke="#60a5fa" stroke-width="6" fill="none"/>
+    <path d="M 32 22 A 39 39 0 0 1 22 32" stroke="#60a5fa" stroke-width="6" fill="none"/>
+    <path d="M -22 32 A 39 39 0 0 1 -32 22" stroke="#60a5fa" stroke-width="6" fill="none"/>
+    <path d="M -32 -22 A 39 39 0 0 1 -22 -32" stroke="#60a5fa" stroke-width="6" fill="none"/>
+
+    <!-- Converging Wire Pairs -->
+    <line x1="-4" y1="-78" x2="-4" y2="-10" stroke="#fb923c" stroke-width="3"/>
+    <line x1="4"  y1="-78" x2="4"  y2="-10" stroke="#22c55e" stroke-width="3"/>
+    <line x1="-4" y1="78"  x2="-4" y2="10"  stroke="#facc15" stroke-width="3"/>
+    <line x1="4"  y1="78"  x2="4"  y2="10"  stroke="#2dd4bf" stroke-width="3"/>
+    <line x1="78" y1="-4"  x2="12" y2="-4"  stroke="#f472b6" stroke-width="3"/>
+    <line x1="78" y1="4"   x2="12" y2="4"   stroke="#a855f7" stroke-width="3"/>
+    <line x1="-78" y1="-4" x2="-12" y2="-4" stroke="#f87171" stroke-width="3"/>
+    <line x1="-78" y1="4"  x2="-12" y2="4"  stroke="#60a5fa" stroke-width="3"/>
+
+    <!-- Central Ø15.6 mm Exit Ring -->
+    <circle r="28" fill="#111827" stroke="#fbbf24" stroke-width="2"/>
+    <circle cx="-5" cy="0" r="3.5" fill="#f43f5e"/>
+    <circle cx="5"  cy="0" r="3.5" fill="#38bdf8"/>
+    <text x="0" y="-106" fill="#fb923c" font-size="11" font-weight="700" text-anchor="middle">S2 NORTH DUCT</text>
+    <text x="0" y="116"  fill="#facc15" font-size="11" font-weight="700" text-anchor="middle">S3 SOUTH DUCT</text>
+    <text x="122" y="4"  fill="#f472b6" font-size="11" font-weight="700" text-anchor="middle">S4 E</text>
+    <text x="-122" y="4" fill="#f87171" font-size="11" font-weight="700" text-anchor="middle">S5 W</text>
+  </g>
+
+  <!-- Key Specs Summary Footer in Right Panel -->
+  <text x="764" y="562" fill="#e2e8f0" font-size="12" font-weight="700">KEY WIRE-ROUTING SPECIFICATIONS:</text>
+  <text x="764" y="584" fill="#94a3b8" font-size="11">• BPW34 Lead Pitch: 2.54 mm (2x Ø1.84 mm bores, 0.70 mm web)</text>
+  <text x="764" y="604" fill="#94a3b8" font-size="11">• Wire Spec: 5x2 26-AWG insulated (Ø1.35 mm OD; R_bend &gt;= 8 mm)</text>
+  <text x="764" y="624" fill="#94a3b8" font-size="11">• Cradle Openings: 6.1x4.15 mm stadium (chamfered to 7.3x5.35 mm)</text>
+  <text x="764" y="644" fill="#94a3b8" font-size="11">• Base Channels: 4x 7.20x2.25 mm enclosed cardinal guides</text>
+  <text x="764" y="664" fill="#94a3b8" font-size="11">• Central Trunk Exit: Ø15.6 mm bore with dual 45° bellmouths</text>
+</svg>
