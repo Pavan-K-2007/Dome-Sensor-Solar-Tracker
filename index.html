@@ -338,10 +338,115 @@ canvas#sparkline-cv { width: 100%; height: 100%; }
 }
 .modal-backdrop.open { opacity: 1; pointer-events: auto; }
 .modal-box {
-  width: 90%; max-width: 480px;
+  width: 92%; max-width: 500px;
+  max-height: 90vh; overflow-y: auto;
   background: #0f141f; border: 1px solid var(--panel-border);
-  border-radius: 16px; padding: 24px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  border-radius: 16px; padding: 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+.modal-box.wide {
+  max-width: 780px;
+}
+.cal-wizard-box {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+.cal-wiz-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.cal-step-pills {
+  display: flex; gap: 6px; margin: 10px 0; flex-wrap: wrap;
+}
+.cal-step-pill {
+  font: 700 11px var(--font-mono);
+  padding: 5px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.cal-step-pill.active {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+.cal-step-pill.done {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.5);
+  color: var(--accent-green);
+}
+.hw-live-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px;
+}
+.hw-live-cell {
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 8px; padding: 8px;
+  text-align: center; font-family: var(--font-mono); font-size: 10.5px;
+  transition: all 0.15s;
+}
+.hw-live-cell.peak {
+  border-color: var(--accent-green);
+  background: rgba(16, 185, 129, 0.14);
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.28);
+}
+.hw-bar-bg {
+  height: 8px; background: rgba(255, 255, 255, 0.08);
+  border-radius: 4px; overflow: hidden; margin: 5px 0;
+}
+.hw-bar-fg {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #38bdf8, #f59e0b);
+  transition: width 0.08s;
+}
+.cal-table {
+  width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px;
+}
+.cal-table th {
+  text-align: left; font-size: 10.5px; text-transform: uppercase;
+  letter-spacing: 0.6px; color: var(--text-dim);
+  padding: 6px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.cal-table td {
+  padding: 7px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  vertical-align: middle;
+}
+.cal-select, .cal-num {
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  padding: 5px 7px;
+  font: 600 11.5px var(--font-mono);
+}
+.cal-select:focus, .cal-num:focus {
+  outline: none; border-color: var(--accent);
+}
+.cal-num { width: 62px; text-align: right; }
+.cal-quick-bar {
+  display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0;
+}
+.btn-xs {
+  font: 600 11px var(--font-sans);
+  padding: 5px 9px; border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--panel-border);
+  color: var(--text-main); cursor: pointer;
+}
+.btn-xs:hover { border-color: var(--accent); background: rgba(245, 158, 11, 0.14); }
+.pulse-tag {
+  display: inline-block; padding: 2px 6px; border-radius: 4px;
+  font: 700 10px var(--font-mono);
+  background: rgba(255,255,255,0.06); color: var(--text-dim);
+}
+.pulse-tag.hot {
+  background: rgba(16, 185, 129, 0.22);
+  color: var(--accent-green);
+  border: 1px solid rgba(16, 185, 129, 0.5);
 }
 .modal-title {
   font-size: 16px; font-weight: 700; margin-bottom: 16px;
@@ -422,11 +527,15 @@ canvas#sparkline-cv { width: 100%; height: 100%; }
     <button class="btn" id="btn-zero" title="Cover all sensors in dark and click to tare zero">
       Zero (Dark)
     </button>
+    <button class="btn" id="btn-cal-dir" title="Assign or auto-detect which physical photodiode faces Top, North, East, South and West" style="border-color:rgba(56,189,248,0.4);color:#bae6fd;">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+      Calibrate Directions
+    </button>
     <button class="btn" id="btn-settings" title="Adjust deadband, gain and threshold parameters">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       Settings
     </button>
-    <a href="view_3d_dome.html" class="btn" style="text-decoration:none;color:inherit;" title="View 3D Printable Enclosure CAD Model">
+    <a href="Precision_Dome_100mm/cad_viewer.html" class="btn" style="text-decoration:none;color:inherit;" title="View 3D Printable Enclosure CAD Model">
       <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
       3D CAD Enclosure
     </a>
@@ -461,6 +570,11 @@ canvas#sparkline-cv { width: 100%; height: 100%; }
       </div>
 
       <div class="metric-row">
+        <span class="metric-label">5-Sensor Average</span>
+        <span class="metric-val" id="val-avg" style="color:#fde68a">0.0%</span>
+      </div>
+
+      <div class="metric-row">
         <span class="metric-label">East-West Illum. Error</span>
         <span class="metric-val" id="val-ew">0.00</span>
       </div>
@@ -468,6 +582,39 @@ canvas#sparkline-cv { width: 100%; height: 100%; }
       <div class="metric-row">
         <span class="metric-label">Estimation Algorithm</span>
         <span class="metric-val" id="val-method" style="font-size:12px;color:var(--accent-cyan)">Least Squares (3D)</span>
+      </div>
+    </div>
+
+    <!-- Cloud Cover & Solar Clock Fallback -->
+    <div class="glass-panel cloud-card">
+      <div class="panel-header" style="margin-bottom:6px">
+        <span class="panel-title">Cloud Cover &amp; Solar Clock</span>
+        <span class="metric-badge" id="cloud-label" style="color:#bae6fd;border:1px solid rgba(56,189,248,0.35)">NO DATA</span>
+      </div>
+      <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
+        <span id="cloud-pct" style="font-size:26px;font-weight:800;color:#fff;font-family:var(--font-mono)">0%</span>
+        <span id="cloud-track-src" style="font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(16,185,129,0.16);color:#6ee7b7;border:1px solid rgba(16,185,129,0.35);">☀ SENSOR</span>
+        <button class="btn-xs" id="btn-cloud-sim-run" style="margin-left:auto;border-color:rgba(56,189,248,0.5);color:#bae6fd;" title="Run 3D passing-cloud simulation where tracker switches to Solar Clock during cloud cover">▶ Cloud Sim</button>
+        <button class="btn-xs" id="btn-spawn-cloud" title="Send a 3D cloud directly over the sun right now">☁ Pass Cloud</button>
+      </div>
+      <div style="height:7px;border-radius:4px;background:rgba(255,255,255,0.08);margin:7px 0;overflow:hidden;">
+        <div id="cloud-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#a78bfa,#94a3b8);transition:width .25s"></div>
+      </div>
+      <div class="metric-row"><span class="metric-label">Sky diffuse / Flicker / Drop</span><span class="metric-val" id="cl-cues" style="font-size:11.5px;">0% · 0% · 0%</span></div>
+
+      <!-- Solar Clock Ephemeris Controls -->
+      <div style="margin-top:7px;padding:7px 9px;border-radius:8px;background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.07);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;margin-bottom:4px;">
+          <span style="color:#c4b5fd;font-weight:700;font-family:var(--font-mono);" id="lbl-solar-clock">🕒 09:30</span>
+          <span style="color:var(--text-muted);font-family:var(--font-mono);font-size:10.5px;" id="lbl-clock-sun">Est: —° / —°</span>
+        </div>
+        <input type="range" class="slider" id="sl-solar-time" min="6" max="18" step="0.02" value="9.5" title="Scrub simulated solar time of day (06:00 Sunrise to 18:00 Sunset)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:10.5px;color:var(--text-muted);">
+          <label style="cursor:pointer" title="When a cloud passes over the dome, aim servos using the Solar Clock's estimated sun position"><input type="checkbox" id="chk-clock-fallback" checked style="vertical-align:middle"> Follow Clock in Cloud</label>
+          <label style="cursor:pointer" title="Use your device's real wall-clock time instead of fast simulated daytime sweep"><input type="checkbox" id="chk-real-clock" style="vertical-align:middle"> Real Clock</label>
+          <label title="Observer latitude (degrees North)">Lat <input type="number" id="cfg-lat" class="cal-num" min="-65" max="65" step="1" value="13" style="width:46px;padding:1px 4px;">°</label>
+          <button class="btn-xs" id="btn-sim-cloud" style="padding:2px 6px;font-size:10px;" title="Cycle simulated sky condition">Sky: Clear</button>
+        </div>
       </div>
     </div>
 
@@ -511,11 +658,43 @@ canvas#sparkline-cv { width: 100%; height: 100%; }
         <div></div>
       </div>
 
-      <div class="tx-status">
+      <div class="servo-align-box" style="margin-top:10px;padding:8px 10px;border:1px solid rgba(56,189,248,0.25);border-radius:9px;background:rgba(56,189,248,0.05);">
+        <div style="font-size:11px;font-weight:700;color:#bae6fd;margin-bottom:6px;">Dome ↔ Servo Direction Alignment</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+          <button class="btn-xs" id="aim-n" title="Point tracker at dome North (0°)">Aim N</button>
+          <button class="btn-xs" id="aim-e" title="Point tracker at dome East (90°)">Aim E</button>
+          <button class="btn-xs" id="aim-s" title="Point tracker at dome South (180°)">Aim S</button>
+          <button class="btn-xs" id="aim-w" title="Point tracker at dome West (270°)">Aim W</button>
+          <button class="btn-xs" id="aim-z" title="Lay panel flat (zenith)">Zenith</button>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--text-muted);align-items:center;">
+          <label style="cursor:pointer"><input type="checkbox" id="chk-inv-base" style="vertical-align:middle"> Flip Base (L/R)</label>
+          <label style="cursor:pointer"><input type="checkbox" id="chk-inv-tilt" style="vertical-align:middle"> Flip Tilt (U/D)</label>
+          <label>Forward Az <input type="number" id="cfg-fwd-az" class="cal-num" min="0" max="359" step="1" value="0" style="width:52px"></label>
+          <label style="cursor:pointer" title="Tick if the dome is mounted ON the moving upper platform"><input type="checkbox" id="chk-dome-mounted" style="vertical-align:middle"> Dome on platform</label>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:#fde68a;align-items:center;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);">
+          <span style="font-weight:700;">Rotation Caps (from 90°):</span>
+          <label title="Maximum Base rotation left/right from 90° center (prevents base over-rotation)">Base ±<input type="number" id="cfg-max-base" class="cal-num" min="15" max="85" step="5" value="65" style="width:46px">°</label>
+          <label title="Maximum Tilt rotation up/down from 90° flat (max ±60° -> never reaches 0°/180°)">Tilt ±<input type="number" id="cfg-max-tilt" class="cal-num" min="15" max="60" step="5" value="45" style="width:46px">°</label>
+          <span id="lbl-cap-range" style="font-size:10px;color:var(--text-dim);font-family:var(--font-mono);">[25°..155° / 45°..135°]</span>
+        </div>
+        <div style="font-size:10.5px;color:var(--text-dim);margin-top:5px;">
+          Press <b>Aim N</b>: the panel should lean toward the dome's N marker. If it leans the wrong way, tick Flip Tilt; if E/W are mirrored, tick Flip Base. The 3D dome shows a cyan aiming arrow of where the servos are pointing.
+        </div>
+      </div>
+
+      <div class="tx-status" style="flex-wrap:wrap;gap:6px;">
         <span id="servo-tx-lbl">Link: Connect USB Serial (or Wi-Fi AP)</span>
-        <label style="cursor:pointer;color:var(--accent-cyan)" title="Check if your laptop/phone Wi-Fi is connected directly to DomeTracker_R4 (192.168.4.1)">
-          <input type="checkbox" id="chk-wifi-direct" style="vertical-align:middle"> Wi-Fi Direct
-        </label>
+        <div style="display:flex;align-items:center;gap:8px;margin-left:auto;">
+          <button class="btn-xs" id="btn-r4-usb" style="padding:2px 7px;border-color:rgba(16,185,129,0.4);color:#6ee7b7;" title="Optional: If UNO R4 WiFi is also plugged into your PC via USB, click to bridge sensors & servo commands directly over USB (bypasses Wi-Fi)">⚡ R4 USB</button>
+          <label style="cursor:pointer;color:var(--accent-cyan)" title="Check if your laptop/phone Wi-Fi is connected directly to DomeTracker_R4 (192.168.4.1)">
+            <input type="checkbox" id="chk-wifi-direct" style="vertical-align:middle"> Wi-Fi Direct
+          </label>
+        </div>
+      </div>
+      <div id="r4-link-diag" style="font-size:10.5px;font-family:var(--font-mono);color:var(--text-dim);margin-top:4px;">
+        R4 Servo Link: Waiting for USB Serial or Wi-Fi Direct...
       </div>
     </div>
   </div>
@@ -590,7 +769,105 @@ canvas#sparkline-cv { width: 100%; height: 100%; }
     </div>
 
     <div class="help-tip">
-      Photodiode normals: S1 Zenith (90° el), S2 North (55° el), S3 East (55° el), S4 South (55° el), S5 West (55° el). Transimpedance gain: 4.7 kΩ.
+      Tip: Use <b>Calibrate Directions</b> in the top bar to assign or auto-detect with a flashlight which physical photodiode is facing Top, North, East, South, or West.
+    </div>
+  </div>
+</div>
+
+<!-- Sensor Direction Calibration Studio Modal -->
+<div class="modal-backdrop" id="modal-cal-dir">
+  <div class="modal-box wide">
+    <div class="modal-title">
+      <span>Sensor Direction Calibration Studio</span>
+      <button class="btn" id="btn-close-cal-dir" style="padding:4px 8px;">✕</button>
+    </div>
+
+    <!-- Guided Flashlight / Torch Auto-Detect Wizard -->
+    <div class="cal-wizard-box">
+      <div class="cal-wiz-top">
+        <div>
+          <div style="font-size:13px;font-weight:700;color:#bae6fd;">Guided Flashlight Auto-Detect Wizard</div>
+          <div id="wiz-instruction" style="font-size:12px;color:var(--text-muted);margin-top:2px;">
+            Shine a flashlight on one sensor at a time to automatically detect which ESP32 pin faces each direction.
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="btn" id="btn-wiz-start" style="border-color:var(--accent);color:var(--accent);">Start Flashlight Wizard</button>
+          <button class="btn" id="btn-wiz-capture" style="display:none;background:rgba(16,185,129,0.2);border-color:var(--accent-green);color:#fff;">Lock Peak Channel</button>
+          <button class="btn" id="btn-wiz-stop" style="display:none;">Stop</button>
+        </div>
+      </div>
+
+      <div class="cal-step-pills" id="wiz-steps-bar">
+        <span class="cal-step-pill" data-wstep="0">1. TOP (Zenith)</span>
+        <span class="cal-step-pill" data-wstep="1">2. NORTH (0°)</span>
+        <span class="cal-step-pill" data-wstep="2">3. EAST (90°)</span>
+        <span class="cal-step-pill" data-wstep="3">4. SOUTH (180°)</span>
+        <span class="cal-step-pill" data-wstep="4">5. WEST (270°)</span>
+      </div>
+
+      <!-- Live Raw Hardware Input Meters (CH1..CH5) -->
+      <div class="hw-live-grid" id="hw-live-meters"></div>
+
+      <!-- Offline / Demo Test Helper Bar (lets user test flashlight wizard without hardware plugged in) -->
+      <div id="wiz-sim-bar" style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+        <span style="font-size:11px;color:var(--text-dim);">No ESP32 connected? Hold a virtual torch to test calibration:</span>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button class="btn-xs" id="btn-sim-scramble" title="Randomly scramble simulated pin wiring to test auto-detection">Shuffle Sim Wires</button>
+          <button class="btn-xs sim-torch-btn" data-tdir="0">Torch → Top</button>
+          <button class="btn-xs sim-torch-btn" data-tdir="1">Torch → North</button>
+          <button class="btn-xs sim-torch-btn" data-tdir="2">Torch → East</button>
+          <button class="btn-xs sim-torch-btn" data-tdir="3">Torch → South</button>
+          <button class="btn-xs sim-torch-btn" data-tdir="4">Torch → West</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Orientation Transform Toolbar -->
+    <div class="cal-quick-bar">
+      <button class="btn-xs" id="cal-rot-cw" title="Rotate N/E/S/W sensor assignments 90° clockwise">↻ Rotate Ring 90° CW</button>
+      <button class="btn-xs" id="cal-rot-ccw" title="Rotate N/E/S/W sensor assignments 90° counter-clockwise">↺ Rotate Ring 90° CCW</button>
+      <button class="btn-xs" id="cal-flip-ew" title="Swap East and West sensor channels">⇄ Swap East / West</button>
+      <button class="btn-xs" id="cal-flip-ns" title="Swap North and South sensor channels">⇅ Swap North / South</button>
+      <button class="btn-xs" id="cal-preset-30" title="Set directional photodiode inclination to 30° (default)">30° Dome Preset</button>
+      <button class="btn-xs" id="cal-preset-45" title="Set directional photodiode inclination to 45°">45° Preset</button>
+      <button class="btn-xs" id="cal-preset-55" title="Set directional photodiode inclination to 55°">55° Preset</button>
+      <button class="btn-xs" id="cal-reset-all" style="margin-left:auto;color:#fda4af;border-color:rgba(244,63,94,0.35);">Reset Defaults</button>
+    </div>
+
+    <!-- Global Dome Compass Mounting Offset -->
+    <div class="setting-group" style="margin-bottom:10px;background:rgba(255,255,255,0.03);padding:10px 12px;border-radius:9px;">
+      <div class="setting-label">
+        <span>Dome Compass Yaw Offset (if physical dome North mark is rotated from true North)</span>
+        <span class="val" id="lbl-yaw-offset">0°</span>
+      </div>
+      <input type="range" class="slider" id="cfg-yaw-offset" min="-180" max="180" step="1" value="0">
+    </div>
+
+    <!-- Direct Manual Pin-to-Direction & Custom Angle Table -->
+    <table class="cal-table">
+      <thead>
+        <tr>
+          <th>Dome Direction</th>
+          <th>Assigned ESP32 Input Pin</th>
+          <th>Live Signal</th>
+          <th>Base Az (°)</th>
+          <th>Elev (°)</th>
+          <th>Gain</th>
+        </tr>
+      </thead>
+      <tbody id="cal-table-body"></tbody>
+    </table>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap;">
+      <span id="cal-sync-status" style="font-size:11px;font-family:var(--font-mono);color:var(--accent-cyan);">
+        Saved locally · Auto-syncs to UNO R4 WiFi on save
+      </span>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" id="btn-cal-save" style="background:rgba(16,185,129,0.2);border-color:var(--accent-green);color:#fff;">
+          Save &amp; Sync to Hardware
+        </button>
+      </div>
     </div>
   </div>
 </div>
@@ -616,8 +893,8 @@ const CFG = {
   ws: P.get('ws') || '',
   wsDefault: 'ws://192.168.4.1:81',
 
-  // [Azimuth, Elevation] in degrees
-  sensors: [[0,90], [0,55], [90,55], [180,55], [270,55]],
+  // [Azimuth, Elevation] in degrees (directional photodiodes inclined at 30° above horizontal)
+  sensors: [[0,90], [0,30], [90,30], [180,30], [270,30]],
   names: ['Zenith (Top)', 'North', 'East', 'South', 'West'],
   shortNames: ['TOP', 'NORTH', 'EAST', 'SOUTH', 'WEST'],
 
@@ -635,16 +912,113 @@ const CFG = {
 
 const D = Math.PI / 180;
 const N = CFG.sensors.length;
-const S = CFG.sensors.map(([a,e]) => [
-  Math.cos(e*D)*Math.sin(a*D),
-  Math.sin(e*D),
-  Math.cos(e*D)*Math.cos(a*D)
-]);
+const HW_LABELS = [
+  'CH1 · GPIO 36 (VP)',
+  'CH2 · GPIO 39 (VN)',
+  'CH3 · GPIO 34',
+  'CH4 · GPIO 35',
+  'CH5 · GPIO 32'
+];
+const HW_SHORT = ['CH1·G36', 'CH2·G39', 'CH3·G34', 'CH4·G35', 'CH5·G32'];
+const DEFAULT_BASE_ANGLES = [[0,90], [0,30], [90,30], [180,30], [270,30]];
 
-const val = Array(N).fill(0), sm = Array(N).fill(0), raw = Array(N).fill(NaN);
-let off = CFG.offset.slice();
+const dirCal = {
+  cadV3: true,
+  channelMap: [0, 1, 2, 3, 4], // Logical direction slot s reads physical rawHw[channelMap[s]]
+  baseAngles: DEFAULT_BASE_ANGLES.map(p => [...p]),
+  yawOffset: 0,
+  gains: [1, 1, 1, 1, 1]
+};
+
+// Load saved sensor direction calibration if present
+try {
+  const savedCal = JSON.parse(localStorage.getItem('dome5-dir-cal') || 'null');
+  if (savedCal && Array.isArray(savedCal.channelMap) && savedCal.channelMap.length === N) {
+    const cm = savedCal.channelMap.map(v => Math.max(0, Math.min(N - 1, v | 0)));
+    if (new Set(cm).size === N) dirCal.channelMap = cm;
+    if (Array.isArray(savedCal.baseAngles) && savedCal.baseAngles.length === N) {
+      const legacyEl = !savedCal.cadV3 && savedCal.baseAngles.every((p, idx) => idx === 0 ? +p[1] === 90 : (+p[1] === 55 || +p[1] === 45));
+      dirCal.baseAngles = legacyEl
+        ? DEFAULT_BASE_ANGLES.map(p => [...p])
+        : savedCal.baseAngles.map((p, idx) => [
+            Number.isFinite(+p[0]) ? ((+p[0] % 360) + 360) % 360 : DEFAULT_BASE_ANGLES[idx][0],
+            Number.isFinite(+p[1]) ? Math.max(0, Math.min(90, +p[1])) : DEFAULT_BASE_ANGLES[idx][1]
+          ]);
+    }
+    if (Number.isFinite(+savedCal.yawOffset)) {
+      dirCal.yawOffset = Math.max(-180, Math.min(180, +savedCal.yawOffset));
+    }
+    if (Array.isArray(savedCal.gains) && savedCal.gains.length === N) {
+      dirCal.gains = savedCal.gains.map(g => Number.isFinite(+g) ? Math.max(0.2, Math.min(4.0, +g)) : 1);
+    }
+  }
+} catch (_) {}
+
+/* 3D CAD Dome Geometry Constants (normalized to R_dome = 50.00 mm = 1.00, sphere center Z_CAD = 3.00 mm)
+   - Base bottom Z=0.0 mm -> y=-0.060 | Dome equator Z=3.0 mm -> y=0.000 | Internal deck Z=6.5 mm -> y=+0.070
+   - S1 Zenith active BPW34 die: X=0, Y=0, Z=47.00 mm -> P = [0, 0.880, 0], seat Z=40.60 mm -> P_piv = [0, 0.752, 0]
+   - S2..S5 Directional cradle pivot: R=26.00 mm (0.520), Z=15.00 mm (y=0.240) + 6.40 mm (0.128) cartridge offset
+     along 45° sensor normal -> active BPW34 die at R=30.53 mm (0.6105), Z=19.53 mm (y=0.3305) */
+const S = CFG.sensors.map(() => [0, 1, 0]);         // Unit normal vectors (used by Least-Squares solver)
+const SPOS = CFG.sensors.map(() => [0, 0.88, 0]);   // Normalized 3D active BPW34 die locations inside CAD dome
+const SPIV = CFG.sensors.map(() => [0, 0.752, 0]);  // Normalized 3D cradle pivot / seat positions
+const CAD_MM = CFG.sensors.map(() => [0, 0, 47]);   // Exact [X_East, Y_North, Z_Up] CAD coordinates in mm
+
+const val = Array(N).fill(0), sm = Array(N).fill(0), raw = Array(N).fill(NaN), rawHw = Array(N).fill(NaN);
+let off = CFG.offset.slice(); // Indexed by physical hardware channel hw (0..4)
 let last = -1e9, src = 'idle', connected = false, demoOn = P.get('demo') === '1', cnt = 0, hz = 0, hzT = 0, zeroing = null;
 const $ = id => document.getElementById(id);
+
+function recomputeSensorGeometry() {
+  for (let s = 0; s < N; s++) {
+    const baseAz = dirCal.baseAngles[s][0];
+    const el = Math.max(0, Math.min(90, dirCal.baseAngles[s][1]));
+    const effAz = el >= 89.5 ? 0 : (((baseAz + dirCal.yawOffset) % 360) + 360) % 360;
+    CFG.sensors[s] = [Math.round(effAz * 10) / 10, Math.round(el * 10) / 10];
+    CFG.gain[s] = dirCal.gains[s];
+
+    const nx = Math.cos(el * D) * Math.sin(effAz * D);
+    const ny = Math.sin(el * D);
+    const nz = Math.cos(el * D) * Math.cos(effAz * D);
+    S[s][0] = nx; S[s][1] = ny; S[s][2] = nz;
+
+    if (el >= 85) {
+      // S1 Central Zenith column seat (Z=40.6 mm) + 6.4 mm BPW34 cartridge -> active die at Z=47.0 mm
+      SPIV[s][0] = 0; SPIV[s][1] = 0.752; SPIV[s][2] = 0;
+      SPOS[s][0] = 0.128 * nx; SPOS[s][1] = 0.752 + 0.128 * ny; SPOS[s][2] = 0.128 * nz;
+    } else {
+      // S2..S5 Directional cradle pivot (R=26.0 mm, Z=15.0 mm) + 6.4 mm BPW34 cartridge along normal
+      const rPiv = 0.520, yPiv = 0.240;
+      SPIV[s][0] = rPiv * Math.sin(effAz * D);
+      SPIV[s][1] = yPiv;
+      SPIV[s][2] = rPiv * Math.cos(effAz * D);
+      SPOS[s][0] = SPIV[s][0] + 0.128 * nx;
+      SPOS[s][1] = SPIV[s][1] + 0.128 * ny;
+      SPOS[s][2] = SPIV[s][2] + 0.128 * nz;
+    }
+    CAD_MM[s] = [
+      Math.round(SPOS[s][0] * 500) / 10,          // +X_CAD = East (mm)
+      Math.round(SPOS[s][2] * 500) / 10,          // +Y_CAD = North (mm)
+      Math.round((3.0 + SPOS[s][1] * 50) * 10) / 10 // +Z_CAD = Height above base bottom (mm)
+    ];
+  }
+  updateSensorCardHeaders();
+  if (typeof rebuildDomePoints === 'function') rebuildDomePoints();
+}
+
+function updateSensorCardHeaders() {
+  for (let s = 0; s < N; s++) {
+    const idEl = $(`sid-${s}`), posEl = $(`spos-${s}`), cardEl = $(`scard-${s}`);
+    const hw = dirCal.channelMap[s];
+    const [xm, ym, zm] = CAD_MM[s];
+    const rMm = Math.hypot(xm, ym).toFixed(1);
+    if (idEl) idEl.textContent = `${CFG.shortNames[s]} · ${HW_SHORT[hw]}`;
+    if (posEl) posEl.textContent = `${CFG.sensors[s][0]}°/${CFG.sensors[s][1]}° · Z${zm.toFixed(1)}`;
+    if (cardEl) {
+      cardEl.title = `3D CAD Active Die: X=${xm >= 0 ? '+' : ''}${xm.toFixed(1)} mm, Y=${ym >= 0 ? '+' : ''}${ym.toFixed(1)} mm, Z=${zm.toFixed(1)} mm (R=${rMm} mm) — Click to calibrate`;
+    }
+  }
+}
 
 // Load persisted dark zero if exists
 try {
@@ -652,29 +1026,70 @@ try {
   if (Array.isArray(z) && z.length === N && z.every(Number.isFinite)) off = z;
 } catch(_) {}
 
-/* Apply incoming readings */
-function applyReadings(a) {
-  for (let i = 0; i < N; i++) {
-    raw[i] = a[i];
-    const span = CFG.adc - off[i];
-    val[i] = Math.max(0, Math.min(1, CFG.gain[i] * (a[i] - off[i]) / (span > 1 ? span : 1)));
-  }
-  last = performance.now();
-  cnt++;
-  if (zeroing) {
-    for (let i = 0; i < N; i++) zeroing.sum[i] += a[i];
-    zeroing.n++;
-    if (last >= zeroing.end) {
-      off = zeroing.sum.map(s => s / zeroing.n);
-      zeroing = null;
-      try { localStorage.setItem('dome5-zero', JSON.stringify(off)); } catch(_) {}
+/* Apply incoming physical hardware readings a[0..4] */
+function applyReadings(a, isLiveFeed = true) {
+  if (isLiveFeed) {
+    for (let hw = 0; hw < N; hw++) rawHw[hw] = a[hw];
+    last = performance.now();
+    cnt++;
+    if (zeroing) {
+      for (let hw = 0; hw < N; hw++) zeroing.sum[hw] += a[hw];
+      zeroing.n++;
+      if (last >= zeroing.end) {
+        off = zeroing.sum.map(sum => sum / zeroing.n);
+        zeroing = null;
+        try { localStorage.setItem('dome5-zero', JSON.stringify(off)); } catch(_) {}
+      }
     }
+    // Do not overwrite simulated readings while Cloud Sim / Demo Orbit / Virtual Torch is running!
+    if (demoOn || (typeof cloudSimModeOn !== 'undefined' && cloudSimModeOn) || simTorchDir >= 0) {
+      if (typeof onCalibrationFrame === 'function') onCalibrationFrame();
+      return;
+    }
+  } else {
+    for (let hw = 0; hw < N; hw++) rawHw[hw] = a[hw];
+  }
+  for (let s = 0; s < N; s++) {
+    const hw = dirCal.channelMap[s];
+    raw[s] = rawHw[hw];
+    const span = CFG.adc - off[hw];
+    val[s] = Math.max(0, Math.min(1, dirCal.gains[s] * (rawHw[hw] - off[hw]) / (span > 1 ? span : 1)));
+  }
+  if (typeof onCalibrationFrame === 'function') onCalibrationFrame();
+}
+
+/* Handle # diagnostic lines from ESP32 bridge (#R4WIFI:1/0) and UNO R4 WiFi (#R4STAT / #PCA9685) */
+let r4WifiLinked = null;
+function handleDiagLine(line) {
+  const diagEl = $('r4-link-diag');
+  if (!diagEl) return;
+  if (line.startsWith('#R4WIFI:1')) {
+    r4WifiLinked = true;
+    diagEl.style.color = '#6ee7b7';
+    const extra = line.slice(9).replace(/^,\s*/, '');
+    diagEl.textContent = `🟢 ESP32 → UNO R4 Wi-Fi Linked (${extra || '192.168.4.1:4210'})`;
+  } else if (line.startsWith('#R4WIFI:0')) {
+    r4WifiLinked = false;
+    diagEl.style.color = '#fbbf24';
+    diagEl.textContent = r4DirectWriter
+      ? '🟢 Bridged via Direct R4 USB (ESP32 Wi-Fi searching...)'
+      : '🟠 ESP32 USB OK · Searching for UNO R4 Wi-Fi "DomeTracker_R4" (check R4 power/sketch or click ⚡ R4 USB)';
+  } else if (line.startsWith('#ERR:PCA9685')) {
+    diagEl.style.color = '#fda4af';
+    diagEl.textContent = `🔴 UNO R4 Error: ${line.slice(5)}`;
+  } else if (line.startsWith('#R4STAT:') || line.startsWith('#PCA9685:OK') || line.startsWith('#R4AP:')) {
+    diagEl.style.color = '#6ee7b7';
+    diagEl.textContent = `🟢 UNO R4 Active · ${line.slice(1)}`;
   }
 }
 
 function parse(l, name) {
   l = String(l).trim();
   if (!l) return;
+  if (l[0] === '#' || l[0] === '[') {
+    handleDiagLine(l);
+    return;
+  }
   let a;
   try {
     const j = JSON.parse(l);
@@ -685,42 +1100,77 @@ function parse(l, name) {
   if (a && a.length >= N && a.slice(0,N).every(Number.isFinite)) {
     src = name;
     applyReadings(a);
+    // If Direct R4 USB bridge is connected and Cloud Sim is NOT overriding, mirror live ESP32 sensor packet straight to R4!
+    if (r4DirectWriter && !demoOn && !cloudSimModeOn) {
+      queueSerialWrite(r4DirectWriter, `${a[0]},${a[1]},${a[2]},${a[3]},${a[4]}\n`, 'r4');
+    }
   }
 }
 
-/* Web Serial Connection (Bidirectional: Sensor RX + Servo Command TX) */
+/* Web Serial Connection (Bidirectional: Sensor RX + Serialized Servo Command TX + Optional Direct R4 USB Bridge) */
 let serialPortRef = null;
 let serialWriter = null;
+let r4DirectPort = null;
+let r4DirectWriter = null;
 let activeWs = null;
 const textEncoder = new TextEncoder();
+let mainTxChain = Promise.resolve();
+let r4TxChain   = Promise.resolve();
+
+function queueSerialWrite(writer, msgStr, which = 'main') {
+  if (!writer) return Promise.resolve(false);
+  const bytes = textEncoder.encode(msgStr);
+  if (which === 'r4') {
+    r4TxChain = r4TxChain.then(() => writer.write(bytes).then(() => true)).catch(e => {
+      console.warn('R4 USB write error:', e);
+      return false;
+    });
+    return r4TxChain;
+  }
+  mainTxChain = mainTxChain.then(() => writer.write(bytes).then(() => true)).catch(e => {
+    console.warn('Serial write error:', e);
+    return false;
+  });
+  return mainTxChain;
+}
 
 async function sendDeviceCommand(cmdLine) {
-  const msg = cmdLine.endsWith('\n') ? cmdLine : (cmdLine + '\n');
-  let sentVia = '';
+  const clean = cmdLine.trim();
+  const msg = clean + '\n';
+  const routes = [];
+  const writes = [];
 
+  if (r4DirectWriter) {
+    writes.push(queueSerialWrite(r4DirectWriter, msg, 'r4'));
+    routes.push('Direct R4 USB');
+  }
   if (serialWriter) {
-    try {
-      await serialWriter.write(textEncoder.encode(msg));
-      sentVia = 'USB Serial → ESP32 → R4';
-    } catch (e) {
-      console.warn('Serial write error:', e);
-    }
+    writes.push(queueSerialWrite(serialWriter, msg, 'main'));
+    routes.push(r4WifiLinked === false ? 'ESP32 Queue' : 'USB→ESP32→R4');
   }
   if (activeWs && activeWs.readyState === 1) {
-    try { activeWs.send(msg); sentVia = 'WebSocket'; } catch (_) {}
+    try { activeWs.send(msg); routes.push('WebSocket'); } catch (_) {}
   }
   if ($('chk-wifi-direct') && $('chk-wifi-direct').checked) {
-    const q = msg.startsWith('CMD:AUTO')
-      ? 'http://192.168.4.1/cmd?m=auto'
-      : `http://192.168.4.1/cmd?m=manual&b=${servoState.base}&t=${servoState.tilt}`;
+    let q;
+    if (clean.startsWith('CMD:AUTO')) {
+      q = 'http://192.168.4.1/cmd?m=auto';
+    } else if (clean.startsWith('CMD:MANUAL,')) {
+      const mp = clean.split(',');
+      q = `http://192.168.4.1/cmd?m=manual&b=${mp[1] ?? servoState.base}&t=${mp[2] ?? servoState.tilt}`;
+    } else {
+      q = `http://192.168.4.1/cmd?raw=${encodeURIComponent(clean)}`;
+    }
     fetch(q, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
-    sentVia = sentVia || 'Wi-Fi Direct (192.168.4.1)';
+    routes.push('Wi-Fi 192.168.4.1');
   }
 
+  if (writes.length) await Promise.all(writes);
+
   if ($('servo-tx-lbl')) {
-    $('servo-tx-lbl').textContent = sentVia
-      ? `TX: ${cmdLine.trim()} (${sentVia})`
-      : `Queued: ${cmdLine.trim()} (Connect USB or Wi-Fi)`;
+    $('servo-tx-lbl').textContent = routes.length
+      ? `TX: ${clean} (${routes.join(' + ')})`
+      : `Not Connected: Click "USB Serial", "⚡ R4 USB", or "Wi-Fi Direct"`;
   }
 }
 
@@ -728,13 +1178,30 @@ async function connectSerial() {
   try {
     const port = await navigator.serial.requestPort();
     await port.open({ baudRate: CFG.baud });
+    // Assert DTR=true, RTS=false: enables native USB CDC on Arduino UNO R4 WiFi AND avoids holding ESP32 in reset!
+    if (port.setSignals) {
+      await port.setSignals({ dataTerminalReady: true, requestToSend: false }).catch(() => {});
+    }
     serialPortRef = port;
     if (port.writable) {
       serialWriter = port.writable.getWriter();
     }
     connected = true;
     updateStatusPill();
-    if ($('servo-tx-lbl')) $('servo-tx-lbl').textContent = 'Ready: USB Serial → ESP32 → R4';
+    if ($('servo-tx-lbl')) $('servo-tx-lbl').textContent = 'Ready: USB Serial Connected';
+    if ($('r4-link-diag')) {
+      $('r4-link-diag').style.color = '#bae6fd';
+      $('r4-link-diag').textContent = 'USB Serial open · Syncing configuration to servo controller...';
+    }
+    // Sync at 900 ms AND again at 3800 ms (after ESP32 reboot + Wi-Fi association to DomeTracker_R4 completes!)
+    const pushInit = () => {
+      if (!serialWriter && !r4DirectWriter) return;
+      if (!servoState.manual && !demoOn && !cloudSimModeOn) sendDeviceCommand('CMD:AUTO');
+      if (typeof syncCalibrationToHardware === 'function') syncCalibrationToHardware(true);
+    };
+    setTimeout(pushInit, 900);
+    setTimeout(pushInit, 3800);
+
     const dec = new TextDecoderStream();
     const pipeClosed = port.readable.pipeTo(dec.writable);
     const rd = dec.readable.getReader();
@@ -766,6 +1233,59 @@ async function connectSerial() {
   updateStatusPill();
 }
 
+async function connectDirectR4Usb() {
+  if (r4DirectPort) {
+    try { if (r4DirectWriter) r4DirectWriter.releaseLock(); } catch (_) {}
+    r4DirectWriter = null;
+    try { await r4DirectPort.close(); } catch (_) {}
+    r4DirectPort = null;
+    if ($('btn-r4-usb')) $('btn-r4-usb').textContent = '⚡ R4 USB';
+    return;
+  }
+  try {
+    const port = await navigator.serial.requestPort();
+    await port.open({ baudRate: CFG.baud });
+    if (port.setSignals) {
+      await port.setSignals({ dataTerminalReady: true, requestToSend: false }).catch(() => {});
+    }
+    r4DirectPort = port;
+    if (port.writable) r4DirectWriter = port.writable.getWriter();
+    if ($('btn-r4-usb')) $('btn-r4-usb').textContent = '🟢 R4 USB On';
+    if ($('r4-link-diag')) {
+      $('r4-link-diag').style.color = '#6ee7b7';
+      $('r4-link-diag').textContent = '🟢 Direct UNO R4 USB Connected (bridging sensors & manual servo controls!)';
+    }
+    setTimeout(() => {
+      if (!servoState.manual && !demoOn && !cloudSimModeOn) sendDeviceCommand('CMD:AUTO');
+      if (typeof syncCalibrationToHardware === 'function') syncCalibrationToHardware(true);
+    }, 600);
+    // Read R4 diagnostic lines (#R4STAT / #PCA9685)
+    const dec = new TextDecoderStream();
+    port.readable.pipeTo(dec.writable).catch(() => {});
+    const rd = dec.readable.getReader();
+    let buf = '';
+    for (;;) {
+      const { value, done } = await rd.read();
+      if (done) break;
+      buf += value;
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        handleDiagLine(buf.slice(0, i).trim());
+        buf = buf.slice(i + 1);
+      }
+      if (buf.length > 1000) buf = '';
+    }
+  } catch (err) {
+    if (err.name !== 'NotFoundError') {
+      alert('UNO R4 USB Error: ' + err.message + '\n\nClose Arduino IDE Serial Monitor on the UNO R4 COM port first.');
+    }
+  }
+  try { if (r4DirectWriter) r4DirectWriter.releaseLock(); } catch (_) {}
+  r4DirectWriter = null;
+  r4DirectPort = null;
+  if ($('btn-r4-usb')) $('btn-r4-usb').textContent = '⚡ R4 USB';
+}
+
 function connectWS(url) {
   if (!url) return;
   let ws;
@@ -786,33 +1306,297 @@ function det3(m) {
          m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
 }
 
-function solveDir(act) {
-  const A = [[0,0,0],[0,0,0],[0,0,0]], b = [0,0,0];
-  for (const i of act) {
-    for (let r = 0; r < 3; r++) {
-      b[r] += S[i][r] * sm[i];
-      for (let c = 0; c < 3; c++) A[r][c] += S[i][r] * S[i][c];
-    }
-  }
-  const d = det3(A);
-  if (Math.abs(d) < 1e-3) return null;
-  const x = [0,0,0];
-  for (let k = 0; k < 3; k++) {
-    const M = A.map((row, r) => row.map((v, c) => c === k ? b[r] : v));
-    x[k] = det3(M) / d;
-  }
-  return x;
+/* Minimum directional photodiode inclination (default 30° — panel never drops to 0° elevation) */
+function getMinSensorEl() {
+  let minEl = 90;
+  for (const i of CFG.ring) minEl = Math.min(minEl, CFG.sensors[i][1]);
+  return Math.max(10, Math.min(85, minEl));
 }
 
-/* Demo Simulation */
-function demo(t) {
-  const az = (t * 26) % 360, el = 42 + 26 * Math.sin(t * 0.45);
-  const s = [Math.cos(el*D)*Math.sin(az*D), Math.sin(el*D), Math.cos(el*D)*Math.cos(az*D)];
+/* Direction solver: Weighted Multi-Sensor Angle Averaging (30° floor).
+   - Each active photodiode i contributes its (azimuth, zenith-tilt = 90° - el_i) weighted by its reading sm[i].
+   - 1 active directional sensor (inclined at 30°) -> returns that sensor's exact azimuth and 30° elevation (NEVER 0°).
+   - 2 or more active sensors -> takes the weighted average angle between them in 2D zenith-tilt space:
+       * Top (90°) + North (0°/30°)   -> 0° Az, 60° El  (exact midpoint -> Tilt = 120°)
+       * North (0°/30°) + East (90°/30°) -> 45° Az (exact midpoint -> Base = 135°), smooth averaged tilt
+       * North + South or All 5 equal -> opposing tilts cancel -> 90° El (flat centered Base = 90°, Tilt = 90°)
+   - By triangle inequality, elevation is always >= minSensorEl (30°), so the panel never rotates to 0°. */
+function solveAveragedAngle(thr) {
+  let sumW = 0, zx = 0, zz = 0, activeCount = 0;
   for (let i = 0; i < N; i++) {
-    val[i] = Math.max(0, S[i][0]*s[0] + S[i][1]*s[1] + S[i][2]*s[2]);
-    raw[i] = Math.round(val[i] * 4095);
+    if (sm[i] <= thr) continue;
+    const w = sm[i];
+    const azRad = CFG.sensors[i][0] * D;
+    const zenDeg = Math.max(0, 90 - CFG.sensors[i][1]); // 0° for Top (90°), 60° for 30°-inclined sensors
+    sumW += w;
+    zx += w * zenDeg * Math.sin(azRad);
+    zz += w * zenDeg * Math.cos(azRad);
+    activeCount++;
+  }
+  if (sumW <= 1e-6 || activeCount === 0) return null;
+
+  const avgZx = zx / sumW;
+  const avgZz = zz / sumW;
+  const zenDist = Math.hypot(avgZx, avgZz);
+  const minEl = getMinSensorEl();
+  const el = clamp(90 - zenDist, minEl, 90);
+  const az = zenDist > 0.5 ? (Math.atan2(avgZx, avgZz) / D + 360) % 360 : 0;
+  const vx = Math.cos(el * D) * Math.sin(az * D);
+  const vy = Math.sin(el * D);
+  const vz = Math.cos(el * D) * Math.cos(az * D);
+  return { az, el, vx, vy, vz, activeCount, avgMag: sumW / activeCount };
+}
+
+/* ===== Cloud-cover detector =====
+   Combines three independent cues into a 0..100 % cloud index:
+   1) DIFFUSENESS  - under an overcast sky all ring sensors read nearly the same AND ring/top approaches the
+                     isotropic sky view factor (1 + sin(el_dir))/2 (0.75 at 30° inclination), whereas a clear
+                     overhead zenith sun gives ring/top = sin(el_dir) (0.50 at 30°).
+   2) FLICKER      - passing clouds make irradiance fluctuate over a 5 s window.
+   3) DROP         - intensity well below the recent clear-sky peak (slowly decaying reference). */
+const cloudSt = { buf: [], lastT: -1e9, ref: 0, pct: 0, diffuse: 0, flicker: 0, drop: 0, label: 'No data', spread: 0, ratio: 0 };
+const CLOUD_STOW_PCT = 65;
+function updateCloud(ts, mxv, mag) {
+  if (mxv <= CFG.minLight) {
+    cloudSt.pct += (0 - cloudSt.pct) * 0.05;
+    cloudSt.diffuse = cloudSt.flicker = cloudSt.drop = 0;
+    cloudSt.label = 'Dark / night';
+    return;
+  }
+  const top = sm[0];
+  let rmx = 0, rmn = 1, rsum = 0;
+  for (const i of CFG.ring) { rmx = Math.max(rmx, sm[i]); rmn = Math.min(rmn, sm[i]); rsum += sm[i]; }
+  const rmean = rsum / CFG.ring.length;
+  const spread = rmx > 0 ? (rmx - rmn) / rmx : 1;
+  const ratio = top > CFG.minLight ? rmean / top : 0;
+  const spreadLim = Math.max(0.1, CFG.cloud * 2.25);
+  const zenRatio = Math.sin(getMinSensorEl() * D);        // 0.50 at 30° inclination, 0.707 at 45°
+  const isoRatio = (1 + zenRatio) * 0.5;                  // 0.75 at 30° inclination, 0.854 at 45°
+  const ratioLo  = zenRatio + 0.04;
+  const ratioSpan = Math.max(0.06, (isoRatio - zenRatio) * 0.65);
+  const diffuse = clamp((spreadLim - spread) / spreadLim, 0, 1) * clamp((ratio - ratioLo) / ratioSpan, 0, 1);
+
+  if (ts - cloudSt.lastT >= 100) {                 // 10 Hz history of the intensity magnitude
+    cloudSt.lastT = ts;
+    cloudSt.buf.push(mag);
+    if (cloudSt.buf.length > 50) cloudSt.buf.shift();
+    cloudSt.ref = Math.max(cloudSt.ref * 0.9998, mag);
+  }
+  let flick = 0;
+  if (cloudSt.buf.length >= 20) {
+    // Linear-detrended RMS over 5 s window: ignores steady ramps/sun motion, catches 1-5 s passing cloud dips
+    const b = cloudSt.buf, n = b.length, mid = (n - 1) * 0.5;
+    let sy = 0, sxy = 0, sxx = 0;
+    for (let k = 0; k < n; k++) { const x = k - mid; sy += b[k]; sxy += x * b[k]; sxx += x * x; }
+    const mean = sy / n, slope = sxx > 0 ? sxy / sxx : 0;
+    let rss = 0;
+    for (let k = 0; k < n; k++) { const r = b[k] - (mean + slope * (k - mid)); rss += r * r; }
+    const rsd = Math.sqrt(rss / n);
+    flick = mean > 1e-3 ? clamp((rsd / mean - 0.025) / 0.11, 0, 1) : 0;
+  }
+  const dropRaw = cloudSt.ref > 0.15 ? clamp(1 - mag / cloudSt.ref, 0, 1) : 0;
+  const dropS = clamp((dropRaw - 0.10) / 0.5, 0, 1);
+
+  const raw = clamp(0.9 * diffuse + 0.36 * flick + 0.22 * dropS, 0, 1) * 100;
+  cloudSt.pct += (raw - cloudSt.pct) * 0.06;
+  cloudSt.diffuse = diffuse; cloudSt.flicker = flick; cloudSt.drop = dropS;
+  cloudSt.spread = spread; cloudSt.ratio = ratio;
+  const p = cloudSt.pct;
+  cloudSt.label = p < 20 ? 'Clear sky' : p < 45 ? 'Partly cloudy' : p < 70 ? 'Mostly cloudy' : 'Overcast';
+}
+
+/* ===== Solar Clock Ephemeris + 3D Passing Cloud Simulation ===== */
+const solarClock = {
+  simHours: 9.0,            // 09:00 AM default simulated solar time (sweeps 06:30 -> 17:30)
+  speedHrsPerSec: 0.22,     // ~13 min/sec so clock azimuth & elevation clearly advance while cloud passes
+  useRealClock: false,
+  followInCloud: true,      // Switch tracker + servos to Solar Clock when cloud passes overhead
+  latDeg: 13.0,             // Observer latitude (deg North, default 13° N)
+  simDecDeg: -18.0,         // Sweeps sun smoothly across Az 110° -> 180° -> 250° (no 85° end-stop pegging!)
+  az: 123, el: 38, vx: 0.66, vy: 0.62, vz: -0.43,
+  timeStr: '09:00',
+  lastStepTs: -1
+};
+try {
+  const savedLat = parseFloat(localStorage.getItem('dome5-lat'));
+  if (Number.isFinite(savedLat)) solarClock.latDeg = Math.max(-65, Math.min(65, savedLat));
+} catch (_) {}
+
+function formatClockHours(hrs) {
+  const totMin = Math.round((((hrs % 24) + 24) % 24) * 60) % 1440;
+  const hh = String(Math.floor(totMin / 60)).padStart(2, '0');
+  const mm = String(totMin % 60).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
+
+function computeSolarEphemeris(hours, latDeg, decDeg) {
+  const H = (hours - 12.0) * 15.0 * D; // Solar hour angle (- morning East, + afternoon West)
+  const lat = latDeg * D, dec = decDeg * D;
+  const vy = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H);
+  const vx = -Math.cos(dec) * Math.sin(H);                                        // +X = East
+  const vz = Math.cos(lat) * Math.sin(dec) - Math.sin(lat) * Math.cos(dec) * Math.cos(H); // +Z = North
+  const el = Math.asin(Math.max(-1, Math.min(1, vy))) / D;
+  const az = (Math.atan2(vx, vz) / D + 360) % 360;
+  return { az, el, vx, vy, vz };
+}
+
+function getCurrentDeclinationDeg() {
+  if (!solarClock.useRealClock) return solarClock.simDecDeg;
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  const doy = Math.floor((now - start) / 86400000);
+  return 23.44 * Math.sin(((360 / 365) * (doy - 81)) * D);
+}
+
+function stepSolarClock(ts) {
+  const dt = solarClock.lastStepTs > 0 ? Math.min(0.1, (ts - solarClock.lastStepTs) / 1000) : 0;
+  solarClock.lastStepTs = ts;
+
+  let hrs;
+  if (solarClock.useRealClock) {
+    const now = new Date();
+    hrs = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+  } else {
+    if (demoOn && simSunAz === null) {
+      solarClock.simHours += dt * solarClock.speedHrsPerSec;
+      if (solarClock.simHours > 17.75) solarClock.simHours = 6.25;
+    }
+    hrs = solarClock.simHours;
+  }
+  const eph = computeSolarEphemeris(hrs, solarClock.latDeg, getCurrentDeclinationDeg());
+  solarClock.az = eph.az; solarClock.el = eph.el;
+  solarClock.vx = eph.vx; solarClock.vy = eph.vy; solarClock.vz = eph.vz;
+  solarClock.timeStr = formatClockHours(hrs);
+  return dt;
+}
+
+// 3D Volumetric Cloud Banks drifting across the upper sky canopy (y ~ 1.08..1.24)
+const CLOUD_WIND_X = 0.25, CLOUD_WIND_Z = 0.07; // Drifts West -> East across the sky
+const PUFF_TEMPLATE = [
+  [ 0.00,  0.00,  0.00, 1.00, 1.00],
+  [-0.52, -0.03,  0.08, 0.76, 0.85],
+  [ 0.50, -0.02, -0.06, 0.78, 0.85],
+  [-0.22,  0.14, -0.14, 0.72, 0.90],
+  [ 0.24,  0.15,  0.16, 0.70, 0.88],
+  [ 0.04,  0.07, -0.38, 0.65, 0.78],
+  [-0.08, -0.04,  0.38, 0.66, 0.78]
+];
+const skyClouds = [
+  { x: -0.75, y: 1.12, z: -0.58, r: 0.46, density: 0.94, speed: 1.00 },
+  { x:  0.45, y: 1.18, z: -0.48, r: 0.41, density: 0.90, speed: 0.92 },
+  { x: -1.85, y: 1.15, z: -0.66, r: 0.48, density: 0.96, speed: 1.04 },
+  { x:  1.45, y: 1.10, z: -0.52, r: 0.40, density: 0.88, speed: 0.96 }
+];
+var simSunOcclusion = 0;       // 0..1 fraction of direct solar beam currently blocked by 3D clouds
+var clockFallbackActive = false; // Hysteresis state: true when tracker is following Solar Clock due to cloud
+var autoServo = { base: 90, tilt: 90, lastTxMs: 0, lastTxB: -999, lastTxT: -999, wasSimTx: false };
+
+function stepSkyClouds(dt) {
+  const active = (demoOn && simCloudMode > 0) || (!demoOn && cloudSt.pct >= 30);
+  if (!active || dt <= 0) return;
+  const mult = simCloudMode === 1 ? 0.55 : 1.0;
+  for (let idx = 0; idx < skyClouds.length; idx++) {
+    const cl = skyClouds[idx];
+    cl.x += CLOUD_WIND_X * cl.speed * mult * dt;
+    // Keep passing clouds aligned near the active solar path corridor so clouds regularly cross the sun
+    const tRay = (cl.y - 0.33) / Math.max(0.20, solarClock.vy);
+    const sunZ = Math.max(-1.45, Math.min(1.45, solarClock.vz * tRay)) + ((idx % 2 === 0) ? 0.04 : -0.06);
+    cl.z += (sunZ - cl.z) * Math.min(1, dt * 0.85);
+    if (cl.x > 2.25) {
+      cl.x = -2.25;
+      cl.z = sunZ;
+    }
   }
 }
+
+// Compute 3D ray-cloud occlusion from point (ox, oy, oz) along sun vector (sx, sy, sz)
+function rayCloudOcclusion(ox, oy, oz, sx, sy, sz) {
+  if (sy <= 0.02) return 0;
+  let trans = 1.0;
+  for (const cl of skyClouds) {
+    if (cl.y <= oy) continue;
+    const tRay = (cl.y - oy) / Math.max(0.14, sy);
+    const hx = ox + sx * tRay, hz = oz + sz * tRay;
+    const dist = Math.hypot(hx - cl.x, hz - cl.z);
+    const reach = cl.r * 1.28;
+    if (dist < reach) {
+      const u = 1 - dist / reach;
+      const att = cl.density * (u * u * (3 - 2 * u)); // Smoothstep cloud core profile
+      trans *= (1 - att);
+    }
+  }
+  return Math.max(0, Math.min(0.96, 1 - trans));
+}
+
+function spawnCloudOverSun() {
+  if (!demoOn) {
+    demoOn = true;
+    $('btn-demo').classList.add('active');
+    updateStatusPill();
+  }
+  if (simCloudMode === 0) {
+    simCloudMode = 2; // Passing clouds mode
+    updateSimCloudBtnLabel();
+  }
+  const cl = skyClouds[0];
+  const sy = Math.max(0.18, solarClock.vy);
+  const tRay = (cl.y - 0.33) / sy;
+  // Place cloud slightly upwind of the sun pierce point so user sees it sweep right over the sun!
+  cl.x = solarClock.vx * tRay - CLOUD_WIND_X * 0.85;
+  cl.z = solarClock.vz * tRay - CLOUD_WIND_Z * 0.85;
+  cl.r = 0.48;
+  cl.density = 0.96;
+}
+
+/* Demo & Virtual Flashlight Simulation */
+let simHwPerm = [0, 1, 2, 3, 4]; // Physical direction index actually connected to simulated HW pin hw
+let simTorchDir = -1;            // -1 = off, 0..4 = virtual flashlight shining on physical direction
+let simCloudMode = 0;            // 0 = clear sky, 1 = overcast, 2 = passing clouds
+let simSunAz = null, simSunEl = null; // optional fixed virtual sun (deg) for testing
+
+function demo(t) {
+  // Use fixed test coordinates if set; otherwise follow the Solar Clock in Cloud Sim or smooth orbit in plain Demo
+  const useClockSun = (simSunAz === null) && (simCloudMode > 0 || cloudSimModeOn);
+  const az = simSunAz !== null ? simSunAz : (useClockSun ? solarClock.az : (t * 26) % 360);
+  const el = simSunEl !== null ? simSunEl : (useClockSun ? Math.max(2, solarClock.el) : 42 + 26 * Math.sin(t * 0.45));
+  const s = [Math.cos(el*D)*Math.sin(az*D), Math.sin(el*D), Math.cos(el*D)*Math.cos(az*D)];
+  const trueDirs = DEFAULT_BASE_ANGLES.map(([a, e]) => [
+    Math.cos(e*D)*Math.sin(a*D), Math.sin(e*D), Math.cos(e*D)*Math.cos(a*D)
+  ]);
+
+  if (simCloudMode === 2) {
+    simSunOcclusion = rayCloudOcclusion(0, 0.33, 0, s[0], s[1], s[2]);
+  } else if (simCloudMode === 1) {
+    simSunOcclusion = 0.92;
+  } else {
+    simSunOcclusion = 0;
+  }
+
+  const simRaw = Array(N).fill(0);
+  const isoSkyRing = (1 + Math.sin(getMinSensorEl() * D)) * 0.5; // 0.75 at 30° inclination
+  for (let hw = 0; hw < N; hw++) {
+    const physDir = simHwPerm[hw];
+    if (simTorchDir >= 0) {
+      simRaw[hw] = (physDir === simTorchDir) ? 3820 : 165;
+    } else {
+      const nrm = trueDirs[physDir];
+      let resp = Math.max(0, nrm[0]*s[0] + nrm[1]*s[1] + nrm[2]*s[2]);
+      if (simCloudMode === 1) {
+        const sky = physDir === 0 ? 1.0 : isoSkyRing;
+        resp = Math.max(0, Math.min(1, resp * 0.05 + sky * 0.55));
+      } else if (simCloudMode === 2) {
+        // Uniform cloud transmittance across the compact 100 mm dome + isotropic diffuse sky scatter
+        const sky = physDir === 0 ? 1.0 : isoSkyRing;
+        const dirBeam = 1 - 0.94 * simSunOcclusion;
+        const difSky  = 0.03 + 0.52 * simSunOcclusion;
+        resp = Math.max(0, Math.min(1, resp * dirBeam + sky * difSky));
+      }
+      simRaw[hw] = Math.round(resp * 4095);
+    }
+  }
+  applyReadings(simRaw, false);
+}
+var cloudSimModeOn = false;
 
 /* 3D Camera Controls */
 const cam = { yaw: CFG.view.yaw, pitch: CFG.view.pitch, zoom: 1, px: 0, py: 0 };
@@ -873,10 +1657,10 @@ function resetView() {
 /* Build Sensor Channel UI Cards */
 const sensorsGrid = $('sensors-grid');
 sensorsGrid.innerHTML = CFG.sensors.map((s, i) => `
-  <div class="sensor-card" id="scard-${i}">
+  <div class="sensor-card" id="scard-${i}" style="cursor:pointer" title="Click to calibrate sensor directions & pin mapping">
     <div class="sensor-header">
-      <span class="sensor-id">S${i+1} · ${CFG.shortNames[i]}</span>
-      <span class="sensor-pos">${s[0]}° / ${s[1]}°</span>
+      <span class="sensor-id" id="sid-${i}">${CFG.shortNames[i]} · ${HW_SHORT[dirCal.channelMap[i]]}</span>
+      <span class="sensor-pos" id="spos-${i}">${s[0]}° / ${s[1]}°</span>
     </div>
     <div class="sensor-gauge">
       <div class="gauge-fill" id="gfill-${i}"></div>
@@ -887,6 +1671,7 @@ sensorsGrid.innerHTML = CFG.sensors.map((s, i) => `
     </div>
   </div>
 `).join('');
+recomputeSensorGeometry();
 
 /* Sparkline History Buffer */
 const SPARK_POINTS = 60;
@@ -1000,24 +1785,45 @@ function drawPanelTilt(targetAngle, moveDir) {
   ctx.restore();
 }
 
-/* Main 3D Dome Renderer */
+/* Main 3D Futuristic CAD Dome Hemisphere Renderer */
 const cv = $('bg'), c = cv.getContext('2d', { alpha: false });
-let W, H, dpr, pts = [], hudT = 0;
+var W, H, dpr, pts = [], hudT = 0;
 const est = { az: 0, el: 0, pw: 0, ok: false, approx: false, ew: 0, sky: 'Dark', move: 'none', vx: 0, vy: 1, vz: 0 };
 const DB = 6, LB = 4, bk = Array.from({ length: DB * LB }, () => []);
+
+// Exact 01_main_dome.stl solid-shell vs optical-aperture test (R_out = 50 mm = 1.00)
+function isSolidDomeShell(x, y, z) {
+  if (y < 0) return false; // True hemisphere (y >= 0)
+  // 1) Ø28.0 mm Central Zenith Aperture (r_xz < 14 / 50 = 0.28)
+  if (Math.hypot(x, z) < 0.28) return false;
+  // 2) 4x Symmetrical Quadrant Optical Windows: 62° azimuth span (±31°) x [14°..62°] elevation
+  const elDeg = Math.asin(Math.min(1, y)) / D;
+  if (elDeg > 14.0 && elDeg < 62.0) {
+    const relAz = (((Math.atan2(x, z) / D - dirCal.yawOffset) % 360) + 360) % 360;
+    const m90 = relAz % 90;
+    const distCard = m90 > 45 ? 90 - m90 : m90;
+    if (distCard < 31.0) return false;
+  }
+  return true;
+}
+
+function rebuildDomePoints() {
+  const nCand = (typeof innerWidth !== 'undefined' && innerWidth < 700) ? 950 : 1750;
+  pts = [];
+  for (let i = 0; i < nCand; i++) {
+    const y = (i + 0.5) / nCand; // Upper hemisphere only: y in (0, 1)
+    const r = Math.sqrt(Math.max(0, 1 - y * y));
+    const th = i * 2.39996323;
+    const x = Math.cos(th) * r, z = Math.sin(th) * r;
+    if (isSolidDomeShell(x, y, z)) pts.push([x, y, z]);
+  }
+}
 
 function size() {
   dpr = Math.min(devicePixelRatio || 1, 1.5);
   W = cv.width = innerWidth * dpr;
   H = cv.height = innerHeight * dpr;
-  const n = innerWidth < 700 ? 420 : 700;
-  pts = [];
-  for (let i = 0; i < n; i++) {
-    const y = 1 - 2 * (i + 0.5) / n;
-    const r = Math.sqrt(1 - y * y);
-    const th = i * 2.399963;
-    pts.push([Math.cos(th)*r, y, Math.sin(th)*r]);
-  }
+  rebuildDomePoints();
 }
 size();
 addEventListener('resize', size);
@@ -1038,11 +1844,14 @@ function updateStatusPill() {
 
 function draw(ts) {
   const t = ts / 1000, live = ts - last < 2500;
-  let isDemo = false;
+  const dt = stepSolarClock(ts);
+  stepSkyClouds(dt);
 
-  if (live) { /* read from ESP32 */ }
-  else if (demoOn) { isDemo = true; src = 'demo'; demo(t); }
-  else { val.fill(0); src = connected ? 'waiting' : 'idle'; }
+  let isDemo = false;
+  // Give Demo / Cloud Sim priority over live serial RX so servos can be driven while ESP32 is plugged in!
+  if (demoOn || cloudSimModeOn || simTorchDir >= 0) { isDemo = true; src = 'demo'; demo(t); }
+  else if (live) { simSunOcclusion = 0; /* read from ESP32 */ }
+  else { simSunOcclusion = 0; val.fill(0); src = connected ? 'waiting' : 'idle'; }
 
   let tot = 0, mxv = 0;
   for (let i = 0; i < N; i++) {
@@ -1050,79 +1859,284 @@ function draw(ts) {
     tot += sm[i];
     if (sm[i] > mxv) mxv = sm[i];
   }
+  const avg5 = tot / N;
+  est.avg = avg5;
 
-  /* Direction Estimation */
-  est.ok = false; est.approx = false;
+  /* Direction Estimation: Weighted Average Angle across all active photodiodes (minimum elevation = 30°).
+     - 1 active directional photodiode (30° inclined) -> targets that photodiode's exact azimuth & 30° elevation (never 0°).
+     - 2 or more active photodiodes -> computes the weighted average angle between them for smooth Base & Tilt angles! */
+  est.ok = false; est.approx = false; est.activeCount = 0; est.allAvg = false;
+  let estMag = 0;
   if (mxv > CFG.minLight) {
-    const thr = Math.max(CFG.minLight, 0.08 * mxv), act = [];
-    for (let i = 0; i < N; i++) if (sm[i] > thr) act.push(i);
-    let v = act.length >= 3 ? solveDir(act) : null;
-    if (!v) {
-      v = [0, 0, 0];
-      for (let i = 0; i < N; i++) for (let k = 0; k < 3; k++) v[k] += sm[i] * S[i][k];
-      est.approx = true;
-    }
-    const mag = Math.hypot(v[0], v[1], v[2]);
-    if (mag > 1e-4) {
-      est.vx = v[0] / mag; est.vy = v[1] / mag; est.vz = v[2] / mag;
+    const thr = Math.max(CFG.minLight, 0.11 * mxv);
+    const sol = solveAveragedAngle(thr);
+    if (sol) {
+      est.az = sol.az; est.el = sol.el;
+      est.vx = sol.vx; est.vy = sol.vy; est.vz = sol.vz;
       est.ok = true;
-      est.az = (Math.atan2(est.vx, est.vz) / D + 360) % 360;
-      est.el = Math.asin(Math.max(-1, Math.min(1, est.vy))) / D;
+      est.activeCount = sol.activeCount;
+      est.allAvg = (sol.activeCount >= 2);
+      estMag = sol.avgMag;
     }
   }
-  est.pw = Math.min(1, mxv);
+  est.pw = est.activeCount >= 2 ? Math.min(1, avg5) : Math.min(1, mxv);
+  updateCloud(ts, mxv, estMag);
+  est.cloud = cloudSt.pct;
 
-  /* Tracking Signals */
+  /* Cloud-Passing -> Solar Clock Fallback Hysteresis */
+  const cloudOccTrigger = (isDemo && simCloudMode > 0) ? simSunOcclusion : 0;
+  if (!clockFallbackActive) {
+    if ((mxv > CFG.minLight || isDemo) && (cloudSt.pct >= 42 || cloudOccTrigger >= 0.42)) {
+      clockFallbackActive = true;
+    }
+  } else {
+    if (cloudSt.pct < 32 && cloudOccTrigger < 0.25) {
+      clockFallbackActive = false;
+    }
+  }
+  // Only allow Solar Clock to override servos during Cloud Sim (isDemo) OR when Real Clock is explicitly enabled!
+  // Prevents normal indoor room ceiling light from locking live sensor tracking onto a frozen 09:00 clock angle!
+  const allowClockOverride = isDemo ? solarClock.followInCloud : (solarClock.followInCloud && solarClock.useRealClock);
+  const usingClockNow = allowClockOverride && clockFallbackActive && solarClock.el > 0.5 && (mxv > CFG.minLight || isDemo);
+
+  /* Tracking Signals (average E-W error across active sensors when 2+ read values) */
   const E = sm[CFG.east], Wv = sm[CFG.west];
-  est.ew = (E + Wv) > CFG.minLight ? (E - Wv) / (E + Wv) : 0;
+  est.ew = est.activeCount >= 2
+    ? (tot > CFG.minLight ? (E - Wv) / tot : 0)
+    : ((E + Wv) > CFG.minLight ? (E - Wv) / (E + Wv) : 0);
   let rmx = 0, rmn = 1;
   for (const i of CFG.ring) {
     rmx = Math.max(rmx, sm[i]);
     rmn = Math.min(rmn, sm[i]);
   }
-  est.sky = mxv <= CFG.minLight ? 'Dark' : ((rmx - rmn) / rmx < CFG.cloud ? 'Diffuse (cloudy)' : 'Direct light');
-  est.move = est.sky === 'Dark' ? 'none' : est.sky === 'Diffuse (cloudy)' ? 'flat' : (Math.abs(est.ew) < CFG.deadband ? 'hold' : (est.ew > 0 ? 'east' : 'west'));
+  est.sky = mxv <= CFG.minLight ? 'Dark' : ((cloudSt.pct >= CLOUD_STOW_PCT || usingClockNow) ? 'Diffuse (cloudy)' : 'Direct light');
+  if (est.sky === 'Dark') {
+    est.move = 'none';
+  } else if (usingClockNow) {
+    est.move = 'clock';
+  } else {
+    est.move = Math.abs(est.ew) < CFG.deadband ? 'hold' : (est.ew > 0 ? 'east' : 'west');
+  }
 
-  // Calculate target tilt angle for preview (-45 deg West to +45 deg East, or Manual Web Tilt)
+  /* Active Dual-Servo Target (floored at 30° minimum photodiode elevation & capped by rotation caps!) */
+  const minElFloor = getMinSensorEl();
+  let activeTrackAz = est.az, activeTrackEl = est.el, hasActiveTrack = false;
+  if (typeof servoState !== 'undefined' && !servoState.manual) {
+    if (usingClockNow) {
+      activeTrackAz = solarClock.az;
+      activeTrackEl = Math.max(minElFloor, solarClock.el);
+      hasActiveTrack = true;
+    } else if (est.ok) {
+      activeTrackAz = est.az;
+      activeTrackEl = Math.max(minElFloor, est.el);
+      hasActiveTrack = true;
+    }
+    if (hasActiveTrack && typeof aimToServo === 'function') {
+      const [tb, tt] = aimToServo(activeTrackAz, activeTrackEl);
+      autoServo.base = clampServoBase(autoServo.base + clamp(tb - autoServo.base, -3.0, 3.0));
+      autoServo.tilt = clampServoTilt(autoServo.tilt + clamp(tt - autoServo.tilt, -3.0, 3.0));
+
+      // ONLY send CMD:MANUAL from AUTO mode when Demo / Cloud Sim (isDemo) is running!
+      // When live hardware sensors are running, NEVER lock R4 into webManualMode — let R4 track live sensors directly!
+      if (isDemo && ts - autoServo.lastTxMs > 140) {
+        const rb = clampServoBase(Math.round(autoServo.base));
+        const rt = clampServoTilt(Math.round(autoServo.tilt));
+        if (Math.abs(rb - autoServo.lastTxB) >= 1 || Math.abs(rt - autoServo.lastTxT) >= 1) {
+          autoServo.lastTxMs = ts; autoServo.lastTxB = rb; autoServo.lastTxT = rt; autoServo.wasSimTx = true;
+          sendDeviceCommand(`CMD:MANUAL,${rb},${rt}`);
+        }
+      } else if (!isDemo) {
+        if (autoServo.wasSimTx) {
+          autoServo.wasSimTx = false; autoServo.lastTxB = -999; autoServo.lastTxT = -999;
+          sendDeviceCommand('CMD:AUTO');
+        } else if (live && ts - autoServo.lastTxMs > 2500) {
+          autoServo.lastTxMs = ts;
+          const liveClkFlag = (solarClock.followInCloud && solarClock.useRealClock) ? 2 : 0;
+          sendDeviceCommand(`CMD:CLOCK,${solarClock.az.toFixed(1)},${Math.max(minElFloor, solarClock.el).toFixed(1)},${liveClkFlag}`);
+        }
+      }
+    } else if (!isDemo && autoServo.wasSimTx) {
+      autoServo.wasSimTx = false; autoServo.lastTxB = -999; autoServo.lastTxT = -999;
+      sendDeviceCommand('CMD:AUTO');
+    }
+  }
+
+  // Calculate 2D solar panel tilt preview (-45 deg West to +45 deg East, Clock E-W component, or Manual Web Tilt)
+  const clockEwTilt = clamp(Math.sin(solarClock.az * D) * ((90 - clamp(solarClock.el, 0, 90)) / 90) * 55, -45, 45);
   const targetTilt = (typeof servoState !== 'undefined' && servoState.manual)
     ? clamp(servoState.tilt - 90, -60, 60)
-    : (est.move === 'flat' ? 0 : est.move === 'hold' ? currentPanelAngle : clamp(est.ew * 45, -45, 45));
+    : (est.move === 'clock' ? clockEwTilt : est.move === 'flat' ? 0 : est.move === 'hold' ? currentPanelAngle : clamp(est.ew * 45, -45, 45));
 
-  /* 3D Canvas Rendering */
-  const gHue = (350 + 55 * est.pw) % 360;
+  /* 3D Canvas Rendering — Futuristic Holographic CAD Dome Hemisphere */
+  const gHue = (195 + 210 * est.pw) % 360;
   c.globalCompositeOperation = 'source-over';
   c.fillStyle = '#07090e';
   c.fillRect(0, 0, W, H);
 
-  const X = W * 0.5 + cam.px, Y = H * 0.5 + cam.py, R = Math.min(W, H) * 0.28 * cam.zoom;
-  const g = c.createRadialGradient(X, Y, R * 0.1, X, Y, R * 2.6);
-  g.addColorStop(0, `hsla(${gHue}, 85%, 38%, ${0.28 + 0.25 * est.pw})`);
+  // Frame hemisphere (y in [-0.06..1.00]) slightly below canvas vertical midpoint for balanced composition
+  const X = W * 0.5 + cam.px, Y = H * 0.58 + cam.py, R = Math.min(W, H) * 0.33 * cam.zoom;
+  const g = c.createRadialGradient(X, Y - R * 0.32, R * 0.08, X, Y - R * 0.2, R * 2.5);
+  g.addColorStop(0, est.pw > 0.03
+    ? `hsla(${(350 + 55 * est.pw) % 360}, 88%, 38%, ${0.22 + 0.26 * est.pw})`
+    : 'hsla(198, 90%, 32%, 0.22)');
+  g.addColorStop(0.55, 'hsla(205, 85%, 16%, 0.10)');
   g.addColorStop(1, 'hsla(0, 0%, 0%, 0)');
   c.fillStyle = g;
   c.fillRect(0, 0, W, H);
   c.globalCompositeOperation = 'lighter';
 
-  // Projection setup
+  // Camera projection setup
   const ay = cam.yaw * D, ax = cam.pitch * D;
   const cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
+  // World axes: +X = East, +Y = Up, +Z = North. That triple is left-handed, so a naive projection draws the
+  // dome as a mirror image (East/West swapped when seen from the North side). Mirror X once here so the
+  // picture is a true, right-handed view: seen from the North, East is on the LEFT and West on the RIGHT.
   const proj = (x, y, z) => {
+    x = -x;
     const x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
     const y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
-    const k = 2.4 / (2.4 - z2);
+    const k = 2.5 / (2.5 - z2);
     return [X + x1 * R * k, Y - y2 * R * k, z2, k];
   };
 
+  const drawRingY = (radius, yVal, steps = 72) => {
+    c.beginPath();
+    for (let k = 0; k <= steps; k++) {
+      const a = (k / steps) * Math.PI * 2;
+      const q = proj(Math.sin(a) * radius, yVal, Math.cos(a) * radius);
+      k ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]);
+    }
+    c.stroke();
+  };
+
+  const yawRad = dirCal.yawOffset * D;
+
+  /* 1. Mounting Base Flange (02_mounting_base.stl: Ø116 mm flange, Ø108 mm PCD, 4x M3 dome tabs, internal deck) */
+  c.lineWidth = 1.15 * dpr;
+  c.strokeStyle = 'hsla(195, 95%, 62%, 0.24)';
+  drawRingY(1.16, 0.0, 80);    // Base top outer flange (Z_CAD = 3.0 mm)
+  c.strokeStyle = 'hsla(195, 90%, 52%, 0.14)';
+  drawRingY(1.16, -0.06, 80);  // Base flat bottom plane (Z_CAD = 0.0 mm)
+
+  // Base flange thickness ticks every 15°
+  c.beginPath();
+  for (let deg = 0; deg < 360; deg += 15) {
+    const a = deg * D + yawRad;
+    const q1 = proj(Math.sin(a) * 1.16, 0.0, Math.cos(a) * 1.16);
+    const q2 = proj(Math.sin(a) * 1.16, -0.06, Math.cos(a) * 1.16);
+    c.moveTo(q1[0], q1[1]); c.lineTo(q2[0], q2[1]);
+  }
+  c.stroke();
+
+  // Dashed Ø108 mm M3 bolt circle + internal Z=6.5 mm (y=0.07) mounting deck & Ø14 mm central cable exit
+  c.setLineDash([3 * dpr, 4 * dpr]);
+  c.strokeStyle = 'hsla(195, 90%, 65%, 0.16)';
+  drawRingY(1.08, 0.0, 72);
+  c.setLineDash([]);
+  c.strokeStyle = 'hsla(195, 95%, 60%, 0.16)';
+  drawRingY(0.954, 0.07, 72);  // Raised alignment deck (Ø95.4 mm)
+  drawRingY(0.14, 0.07, 32);   // Central wire exit hub (Ø14.0 mm)
+
+  // 4x Semicircular Dome Fastener Ears (0°, 90°, 180°, 270°) + 8x M3 Bolt Nodes on Ø108 mm PCD
+  c.lineWidth = 1.2 * dpr;
+  for (let m = 0; m < 4; m++) {
+    const a0 = m * 90 * D + yawRad;
+    const tx = Math.sin(a0) * 1.08, tz = Math.cos(a0) * 1.08;
+    // Semicircular M3 fastener ear (r_ear = 7 mm = 0.14)
+    c.strokeStyle = 'hsla(195, 95%, 68%, 0.28)';
+    c.beginPath();
+    for (let s = -9; s <= 9; s++) {
+      const phi = a0 + (s / 9) * (Math.PI * 0.55);
+      const q = proj(tx + Math.sin(phi) * 0.14, 0.015, tz + Math.cos(phi) * 0.14);
+      s === -9 ? c.moveTo(q[0], q[1]) : c.lineTo(q[0], q[1]);
+    }
+    c.stroke();
+
+    // Dome M3 fastener bolt node (cardinal) + Solar-tracker M3 mounting bolt node (diagonal +45°)
+    const qb1 = proj(tx, 0.015, tz);
+    c.fillStyle = 'hsla(195, 100%, 74%, 0.45)';
+    c.beginPath(); c.arc(qb1[0], qb1[1], 2.2 * dpr, 0, 6.283); c.fill();
+
+    const aDiag = a0 + 45 * D;
+    const qb2 = proj(Math.sin(aDiag) * 1.08, 0.0, Math.cos(aDiag) * 1.08);
+    c.fillStyle = 'hsla(38, 95%, 65%, 0.38)';
+    c.beginPath(); c.arc(qb2[0], qb2[1], 2.0 * dpr, 0, 6.283); c.fill();
+  }
+
+  // North (0° + yawOffset) CAD alignment keyway chevron on flange
+  {
+    const kn1 = proj(Math.sin(yawRad) * 1.24, 0.01, Math.cos(yawRad) * 1.24);
+    const knL = proj(Math.sin(yawRad - 0.035) * 1.15, 0.01, Math.cos(yawRad - 0.035) * 1.15);
+    const knR = proj(Math.sin(yawRad + 0.035) * 1.15, 0.01, Math.cos(yawRad + 0.035) * 1.15);
+    c.fillStyle = 'hsla(195, 100%, 72%, 0.65)';
+    c.beginPath(); c.moveTo(kn1[0], kn1[1]); c.lineTo(knL[0], knL[1]); c.lineTo(knR[0], knR[1]); c.closePath(); c.fill();
+  }
+
+  /* 2. Internal Optical Partitions & Central Shade Ring (03_optical_partitions.stl + 05_central_shade_ring.stl) */
+  // Central zenith column (Ø24 mm -> r=0.24, y=0.07..0.752)
+  c.lineWidth = 1.1 * dpr;
+  c.strokeStyle = 'hsla(195, 95%, 64%, 0.22)';
+  drawRingY(0.24, 0.07, 36);
+  drawRingY(0.24, 0.752, 36);
+
+  // Ø46 mm Central Shade Ring Visor (r=0.46 at y=0.744..0.784)
+  c.strokeStyle = `hsla(195, 100%, 68%, ${0.26 + 0.22 * sm[0]})`;
+  c.lineWidth = 1.35 * dpr;
+  drawRingY(0.46, 0.758, 56);
+  c.lineWidth = 0.9 * dpr;
+  c.strokeStyle = 'hsla(195, 90%, 60%, 0.16)';
+  drawRingY(0.35, 0.758, 44);
+
+  // 4x Cross-Shaped Radial Optical Isolation Baffles at 45°, 135°, 225°, 315° (+ yawOffset)
+  const rBafSph = 0.948, yBafTop = 0.82, rBafTop = Math.sqrt(rBafSph * rBafSph - yBafTop * yBafTop);
+  for (let b = 0; b < 4; b++) {
+    const ba = (45 + b * 90) * D + yawRad;
+    const sa = Math.sin(ba), ca = Math.cos(ba);
+
+    // Outer baffle contour: column base -> column top -> flat step at y=0.82 -> spherical arc R=0.948 -> deck y=0.07
+    c.strokeStyle = 'hsla(195, 95%, 65%, 0.26)';
+    c.lineWidth = 1.2 * dpr;
+    c.beginPath();
+    let q = proj(sa * 0.24, 0.07, ca * 0.24);
+    c.moveTo(q[0], q[1]);
+    q = proj(sa * 0.24, yBafTop, ca * 0.24);
+    c.lineTo(q[0], q[1]);
+    q = proj(sa * rBafTop, yBafTop, ca * rBafTop);
+    c.lineTo(q[0], q[1]);
+    const elStart = Math.asin(yBafTop / rBafSph), elEnd = Math.asin(0.07 / rBafSph);
+    for (let s = 1; s <= 14; s++) {
+      const el = elStart + (elEnd - elStart) * (s / 14);
+      const rr = Math.cos(el) * rBafSph, yy = Math.sin(el) * rBafSph;
+      const qs = proj(sa * rr, yy, ca * rr);
+      c.lineTo(qs[0], qs[1]);
+    }
+    q = proj(sa * 0.24, 0.07, ca * 0.24);
+    c.lineTo(q[0], q[1]);
+    c.stroke();
+
+    // Futuristic internal baffle scanlines
+    c.strokeStyle = 'hsla(195, 90%, 60%, 0.11)';
+    c.lineWidth = 0.8 * dpr;
+    c.beginPath();
+    for (const yh of [0.28, 0.50, 0.70]) {
+      const rMax = Math.sqrt(Math.max(0.06, rBafSph * rBafSph - yh * yh));
+      const qa = proj(sa * 0.24, yh, ca * 0.24), qb = proj(sa * rMax, yh, ca * rMax);
+      c.moveTo(qa[0], qa[1]); c.lineTo(qb[0], qb[1]);
+    }
+    c.stroke();
+  }
+
+  /* 3. Hemispherical Solid-Shell Holographic Particle Matrix (01_main_dome.stl) */
   for (const b of bk) b.length = 0;
   for (const p of pts) {
     let L = 0;
     for (let i = 0; i < N; i++) {
-      const d = p[0]*S[i][0] + p[1]*S[i][1] + p[2]*S[i][2];
-      if (d > 0) L += sm[i] * Math.pow(d, 6);
+      const d = p[0] * S[i][0] + p[1] * S[i][1] + p[2] * S[i][2];
+      if (d > 0) L += sm[i] * Math.pow(d, 5);
     }
-    L = Math.min(1, L * 1.3);
+    L = Math.min(1, L * 1.35);
     const q = proj(p[0], p[1], p[2]);
-    let d = (q[2] + 1) / 2;
-    if (p[1] < 0) { d *= 0.55; L = 0; }
+    const d = clamp((q[2] + 1) / 2, 0, 0.999);
     bk[Math.min(DB - 1, (d * DB) | 0) * LB + Math.min(LB - 1, (L * LB) | 0)].push(q[0], q[1]);
   }
 
@@ -1130,8 +2144,10 @@ function draw(ts) {
     for (let lb = 0; lb < LB; lb++) {
       const a = bk[db * LB + lb];
       if (!a.length) continue;
-      const d = (db + 0.5) / DB, l = lb / (LB - 1), s = (0.8 + d * 2 + l * 1.4) * dpr;
-      c.fillStyle = `hsla(${(350 + 55 * l) % 360}, 90%, ${45 + d * 22 + l * 14}%, ${0.12 + d * 0.5 + l * 0.38})`;
+      const d = (db + 0.5) / DB, l = lb / (LB - 1), s = (0.85 + d * 1.85 + l * 1.45) * dpr;
+      const hue = l < 0.05 ? 196 : (352 + 52 * l) % 360;
+      const sat = l < 0.05 ? 85 : 92;
+      c.fillStyle = `hsla(${hue}, ${sat}%, ${44 + d * 22 + l * 16}%, ${0.13 + d * 0.46 + l * 0.38})`;
       c.beginPath();
       for (let j = 0; j < a.length; j += 2) {
         c.moveTo(a[j] + s, a[j + 1]);
@@ -1141,71 +2157,313 @@ function draw(ts) {
     }
   }
 
-  // Horizon ring with azimuth marks
-  c.strokeStyle = `hsla(${gHue}, 90%, 65%, 0.28)`;
-  c.lineWidth = 1.2 * dpr;
-  c.beginPath();
-  for (let k = 0; k <= 72; k++) {
-    const a = k * 5 * D, q = proj(Math.sin(a), 0, Math.cos(a));
-    k ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]);
-  }
-  c.stroke();
+  /* 4. Glowing Dome Shell Rim, Ø28 mm Zenith Aperture & 4x Quadrant Window Frames */
+  // Equatorial dome shell outer rim (Ø100 mm -> R=1.00, y=0.0)
+  c.lineWidth = 1.3 * dpr;
+  c.strokeStyle = 'hsla(195, 95%, 66%, 0.34)';
+  drawRingY(1.00, 0.0, 72);
 
-  c.font = `600 ${11*dpr}px var(--font-sans)`;
+  // Central Ø28.0 mm Zenith Aperture Ring (r=0.28, y=sqrt(1 - 0.28^2)=0.960) + 2 mm inner wall lip
+  const vTop = sm[0];
+  c.lineWidth = (1.5 + vTop * 1.1) * dpr;
+  c.strokeStyle = vTop > 0.05
+    ? `hsla(${(355 + 50 * vTop) % 360}, 95%, ${62 + vTop * 20}%, ${0.45 + 0.45 * vTop})`
+    : 'hsla(195, 100%, 70%, 0.45)';
+  drawRingY(0.28, 0.960, 48);
+  c.lineWidth = 0.9 * dpr;
+  c.strokeStyle = 'hsla(195, 90%, 60%, 0.20)';
+  drawRingY(0.28, 0.916, 40);
+
+  // 4x Symmetrical Quadrant Optical Window Frames (Azimuth center ±31°, Elevation 14°..62°)
+  const winSlots = [1, 2, 3, 4]; // N(0°), E(90°), S(180°), W(270°)
+  for (let w = 0; w < 4; w++) {
+    const slot = winSlots[w];
+    const vw = sm[slot];
+    const azC = (w * 90) * D + yawRad;
+    const azL = azC - 31.0 * D, azR = azC + 31.0 * D;
+    const elBot = 14.0 * D, elTop = 62.0 * D;
+
+    c.lineWidth = (1.3 + vw * 1.1) * dpr;
+    c.strokeStyle = vw > 0.05
+      ? `hsla(${(355 + 50 * vw) % 360}, 95%, ${60 + vw * 20}%, ${0.38 + 0.50 * vw})`
+      : 'hsla(195, 95%, 66%, 0.34)';
+
+    c.beginPath();
+    // Bottom sill arc (el = 14°)
+    for (let k = 0; k <= 16; k++) {
+      const a = azL + (azR - azL) * (k / 16);
+      const rr = Math.cos(elBot), yy = Math.sin(elBot);
+      const q = proj(Math.sin(a) * rr, yy, Math.cos(a) * rr);
+      k === 0 ? c.moveTo(q[0], q[1]) : c.lineTo(q[0], q[1]);
+    }
+    // Right meridian pillar (az = +31°, el = 14°..62°)
+    for (let k = 1; k <= 14; k++) {
+      const e = elBot + (elTop - elBot) * (k / 14);
+      const rr = Math.cos(e), yy = Math.sin(e);
+      const q = proj(Math.sin(azR) * rr, yy, Math.cos(azR) * rr);
+      c.lineTo(q[0], q[1]);
+    }
+    // Top lintel arc (el = 62°)
+    for (let k = 1; k <= 16; k++) {
+      const a = azR - (azR - azL) * (k / 16);
+      const rr = Math.cos(elTop), yy = Math.sin(elTop);
+      const q = proj(Math.sin(a) * rr, yy, Math.cos(a) * rr);
+      c.lineTo(q[0], q[1]);
+    }
+    // Left meridian pillar (az = -31°, el = 62°..14°)
+    for (let k = 1; k <= 14; k++) {
+      const e = elTop - (elTop - elBot) * (k / 14);
+      const rr = Math.cos(e), yy = Math.sin(e);
+      const q = proj(Math.sin(azL) * rr, yy, Math.cos(azL) * rr);
+      c.lineTo(q[0], q[1]);
+    }
+    c.stroke();
+  }
+
+  // World Compass Labels outside Ø116 mm Base Flange
+  c.font = `600 ${11 * dpr}px var(--font-sans)`;
   c.textAlign = 'center';
-  c.fillStyle = 'rgba(234, 234, 245, 0.5)';
+  c.fillStyle = 'rgba(226, 232, 240, 0.58)';
   const cardinals = [[0, 'N 0°'], [90, 'E 90°'], [180, 'S 180°'], [270, 'W 270°']];
   for (const [a, lbl] of cardinals) {
-    const q = proj(Math.sin(a * D) * 1.15, 0, Math.cos(a * D) * 1.15);
+    const q = proj(Math.sin(a * D) * 1.29, -0.02, Math.cos(a * D) * 1.29);
     c.fillText(lbl, q[0], q[1] + 4 * dpr);
   }
 
-  // Sensor Nodes
+  /* 5. 5x Interior 3D BPW34 Sensor Cartridges, 45° Cradle Pedestals, Wire Traces & Optical Sightlines */
   for (let i = 0; i < N; i++) {
-    const q = proj(S[i][0] * 1.02, S[i][1] * 1.02, S[i][2] * 1.02), front = q[2] > -0.15, v = sm[i];
-    const a = front ? 1 : 0.3, r = (5 + v * 10) * dpr;
-    c.strokeStyle = `hsla(${(350 + 55 * v) % 360}, 95%, ${60 + v * 20}%, ${(0.45 + v * 0.5) * a})`;
-    c.lineWidth = 1.5 * dpr;
-    c.beginPath(); c.arc(q[0], q[1], r, 0, 6.283); c.stroke();
+    const px = SPOS[i][0], py = SPOS[i][1], pz = SPOS[i][2];
+    const pvx = SPIV[i][0], pvy = SPIV[i][1], pvz = SPIV[i][2];
+    const nx = S[i][0], ny = S[i][1], nz = S[i][2];
+    const q = proj(px, py, pz), front = q[2] > -0.25, v = sm[i];
+    const alpha = front ? 1.0 : 0.42;
+    const sHue = v > 0.04 ? (350 + 55 * v) % 360 : 195;
 
-    c.fillStyle = `hsla(${(350 + 55 * v) % 360}, 100%, ${70 + v * 20}%, ${(0.4 + v * 0.6) * a})`;
-    c.beginPath(); c.arc(q[0], q[1], (2.5 + v * 3.5) * dpr, 0, 6.283); c.fill();
+    // Build orthonormal tangent basis (u, w) on the BPW34 cartridge face perpendicular to normal S[i]
+    let ux, uy = 0, uz;
+    const hLen = Math.hypot(nx, nz);
+    if (hLen > 1e-3) { ux = nz / hLen; uz = -nx / hLen; }
+    else { ux = 1; uz = 0; }
+    const wx = ny * uz - nz * uy, wy = nz * ux - nx * uz, wz = nx * uy - ny * ux;
 
-    if (front) {
-      c.fillStyle = `rgba(241, 245, 249, ${0.7 * a})`;
-      c.fillText(`S${i+1} ${CFG.shortNames[i]}`, q[0], q[1] - r - 6 * dpr);
+    // Pedestal strut (deck y=0.07 -> cradle pivot P_piv -> cartridge active plane P) + radial deck wire trace
+    const qDeck = proj(pvx, 0.07, pvz);
+    const qPiv  = proj(pvx, pvy, pvz);
+    const rDeck = Math.hypot(pvx, pvz);
+    const qHub  = rDeck > 0.01 ? proj((pvx / rDeck) * 0.14, 0.07, (pvz / rDeck) * 0.14) : proj(0, 0.07, 0);
+
+    c.strokeStyle = `hsla(${sHue}, 90%, 62%, ${(0.20 + 0.35 * v) * alpha})`;
+    c.lineWidth = 1.2 * dpr;
+    c.beginPath();
+    c.moveTo(qHub[0], qHub[1]);
+    c.lineTo(qDeck[0], qDeck[1]);
+    c.lineTo(qPiv[0], qPiv[1]);
+    c.lineTo(q[0], q[1]);
+    c.stroke();
+
+    // 3D Oriented BPW34 Cartridge Bezel (11.4 x 10.4 mm -> half-widths 0.114 x 0.104 R)
+    const hw1 = 0.114, hh1 = 0.104;
+    const c0 = proj(px - ux * hw1 - wx * hh1, py - uy * hw1 - wy * hh1, pz - uz * hw1 - wz * hh1);
+    const c1 = proj(px + ux * hw1 - wx * hh1, py + uy * hw1 - wy * hh1, pz + uz * hw1 - wz * hh1);
+    const c2 = proj(px + ux * hw1 + wx * hh1, py + uy * hw1 + wy * hh1, pz + uz * hw1 + wz * hh1);
+    const c3 = proj(px - ux * hw1 + wx * hh1, py - uy * hw1 + wy * hh1, pz - uz * hw1 + wz * hh1);
+
+    c.fillStyle = `hsla(${sHue}, 95%, 55%, ${(0.10 + 0.25 * v) * alpha})`;
+    c.strokeStyle = `hsla(${sHue}, 95%, ${62 + v * 20}%, ${(0.42 + 0.48 * v) * alpha})`;
+    c.lineWidth = 1.25 * dpr;
+    c.beginPath();
+    c.moveTo(c0[0], c0[1]); c.lineTo(c1[0], c1[1]); c.lineTo(c2[0], c2[1]); c.lineTo(c3[0], c3[1]);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    // Inner Vishay BPW34 Active Silicon Die (5.4 x 4.3 mm -> half-widths 0.054 x 0.043 R)
+    const hw2 = 0.054, hh2 = 0.043;
+    const d0 = proj(px - ux * hw2 - wx * hh2, py - uy * hw2 - wy * hh2, pz - uz * hw2 - wz * hh2);
+    const d1 = proj(px + ux * hw2 - wx * hh2, py + uy * hw2 - wy * hh2, pz + uz * hw2 - wz * hh2);
+    const d2 = proj(px + ux * hw2 + wx * hh2, py + uy * hw2 + wy * hh2, pz + uz * hw2 + wz * hh2);
+    const d3 = proj(px - ux * hw2 + wx * hh2, py - uy * hw2 + wy * hh2, pz - uz * hw2 + wz * hh2);
+    c.fillStyle = `hsla(${sHue}, 100%, ${72 + v * 22}%, ${(0.45 + 0.55 * v) * alpha})`;
+    c.beginPath();
+    c.moveTo(d0[0], d0[1]); c.lineTo(d1[0], d1[1]); c.lineTo(d2[0], d2[1]); c.lineTo(d3[0], d3[1]);
+    c.closePath();
+    c.fill();
+
+    // Collimated optical axis sightline beam passing cleanly out through the sensor's dome aperture
+    const qOut = proj(px + nx * 0.46, py + ny * 0.46, pz + nz * 0.46);
+    c.setLineDash([2.5 * dpr, 3.5 * dpr]);
+    c.strokeStyle = `hsla(${sHue}, 100%, 70%, ${(0.20 + 0.45 * v) * alpha})`;
+    c.lineWidth = (1.0 + v * 0.8) * dpr;
+    c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(qOut[0], qOut[1]); c.stroke();
+    c.setLineDash([]);
+
+    // Active telemetry pulse ring around BPW34 die center
+    const rPulse = (4.5 + v * 9.5) * dpr;
+    c.strokeStyle = `hsla(${sHue}, 95%, ${64 + v * 20}%, ${(0.42 + v * 0.52) * alpha})`;
+    c.lineWidth = 1.4 * dpr;
+    c.beginPath(); c.arc(q[0], q[1], rPulse, 0, 6.283); c.stroke();
+
+    if (front || i === 0) {
+      c.fillStyle = `rgba(241, 245, 249, ${0.82 * alpha})`;
+      c.fillText(`S${i + 1} ${CFG.shortNames[i]}`, q[0], q[1] - rPulse - 6 * dpr);
     }
   }
 
-  // Sun Ray Vector & Solar Disk
-  if (est.ok) {
-    const o = proj(0, 0, 0), q = proj(est.vx * 1.45, est.vy * 1.45, est.vz * 1.45), h = (40 + 10 * est.pw);
-    c.strokeStyle = `hsla(${h}, 100%, 70%, ${est.approx ? 0.25 : 0.6})`;
-    c.lineWidth = 1.8 * dpr;
+  /* 6a. Solar Clock Ephemeris Arc + Estimated Clock Sun Position */
+  const showCloudVisuals = (isDemo && simCloudMode > 0) || (!isDemo && cloudSt.pct >= 30);
+  if (solarClock.el > 0 && (showCloudVisuals || usingClockNow || cloudSimModeOn)) {
+    // Dashed daytime solar clock trajectory arc (06:30 -> 17:30)
+    const decNow = getCurrentDeclinationDeg();
+    c.strokeStyle = usingClockNow ? 'hsla(265, 95%, 74%, 0.42)' : 'hsla(215, 85%, 68%, 0.22)';
+    c.lineWidth = 1.25 * dpr;
+    c.setLineDash([3 * dpr, 5 * dpr]);
+    c.beginPath();
+    let started = false;
+    for (let hr = 6.25; hr <= 17.75; hr += 0.35) {
+      const ep = computeSolarEphemeris(hr, solarClock.latDeg, decNow);
+      if (ep.el < 0) continue;
+      const qp = proj(ep.vx * 1.48, 0.33 + ep.vy * 1.32, ep.vz * 1.48);
+      if (!started) { c.moveTo(qp[0], qp[1]); started = true; }
+      else c.lineTo(qp[0], qp[1]);
+    }
+    c.stroke();
+    c.setLineDash([]);
+
+    // Clock Estimated Sun Marker Ring
+    const qc = proj(solarClock.vx * 1.48, 0.33 + solarClock.vy * 1.32, solarClock.vz * 1.48);
+    c.strokeStyle = usingClockNow ? 'hsla(268, 100%, 78%, 0.95)' : 'hsla(215, 95%, 74%, 0.60)';
+    c.lineWidth = (usingClockNow ? 2.1 : 1.3) * dpr;
+    c.beginPath(); c.arc(qc[0], qc[1], (usingClockNow ? 10.5 : 8.5) * dpr, 0, 6.283); c.stroke();
+    c.fillStyle = usingClockNow ? 'rgba(221, 214, 254, 0.96)' : 'rgba(186, 230, 253, 0.72)';
+    c.fillText(`🕒 CLOCK ${solarClock.timeStr} (${solarClock.az.toFixed(0)}°/${solarClock.el.toFixed(0)}°)`, qc[0], qc[1] + 21 * dpr);
+  }
+
+  /* 6b. Tracker Aim Arrow (Optical Sensor vs Solar Clock Fallback vs Manual) */
+  {
+    let aimAz, aimEl, aimTag = '', aimHue = 175;
+    if (servoState.manual) {
+      const a = servoToAim(servoState.base, servoState.tilt);
+      aimAz = a.az; aimEl = a.el;
+      aimTag = `TRACKER AIM ${aimAz.toFixed(0)}°/${aimEl.toFixed(0)}°`;
+    } else if (usingClockNow) {
+      aimAz = solarClock.az; aimEl = Math.max(2, solarClock.el);
+      aimHue = 265; // Neon violet-cyan highlight when following Solar Clock!
+      aimTag = `TRACKER → CLOCK ${solarClock.timeStr} (${aimAz.toFixed(0)}°/${aimEl.toFixed(0)}°)`;
+    } else if (est.move === 'flat') {
+      aimAz = servoCfg.fwdAz; aimEl = 90;
+      aimTag = 'TRACKER STOW FLAT (CLOUDY)';
+    } else if (est.ok) {
+      aimAz = est.az; aimEl = est.el;
+      aimTag = `TRACKER → SENSOR ${aimAz.toFixed(0)}°/${aimEl.toFixed(0)}°`;
+    }
+    if (aimAz !== undefined) {
+      const ae = aimEl * D, aa = aimAz * D;
+      const ax3 = Math.cos(ae) * Math.sin(aa), ay3 = Math.sin(ae), az3 = Math.cos(ae) * Math.cos(aa);
+      const o = proj(0, 0.07, 0), q = proj(ax3 * 1.15, 0.07 + ay3 * 1.15, az3 * 1.15);
+      c.strokeStyle = `hsla(${aimHue}, 100%, 68%, 0.88)`;
+      c.lineWidth = 2.5 * dpr;
+      c.beginPath(); c.moveTo(o[0], o[1]); c.lineTo(q[0], q[1]); c.stroke();
+      c.fillStyle = `hsla(${aimHue}, 100%, 75%, 0.95)`;
+      c.beginPath(); c.arc(q[0], q[1], 5.2 * dpr, 0, 6.283); c.fill();
+      c.fillStyle = usingClockNow ? 'rgba(233, 213, 255, 0.98)' : 'rgba(167, 243, 208, 0.95)';
+      c.fillText(aimTag, q[0], q[1] - 11 * dpr);
+    }
+  }
+
+  /* 6c. Incident Optical Sun Ray Vector & Volumetric Solar Disk */
+  if (est.ok && (!usingClockNow || simSunOcclusion < 0.78)) {
+    const dim = usingClockNow ? Math.max(0.18, 1 - simSunOcclusion * 0.85) : 1.0;
+    const o = proj(0, 0.33, 0), q = proj(est.vx * 1.48, 0.33 + est.vy * 1.32, est.vz * 1.48), h = (40 + 10 * est.pw);
+    c.strokeStyle = `hsla(${h}, 100%, 70%, ${(est.approx ? 0.25 : 0.62) * dim})`;
+    c.lineWidth = 1.9 * dpr;
     c.setLineDash([4 * dpr, 5 * dpr]);
     c.beginPath(); c.moveTo(o[0], o[1]); c.lineTo(q[0], q[1]); c.stroke();
     c.setLineDash([]);
 
     const sg = c.createRadialGradient(q[0], q[1], 0, q[0], q[1], R * 0.35);
-    sg.addColorStop(0, `hsla(${h}, 100%, 85%, ${0.4 + 0.5 * est.pw})`);
+    sg.addColorStop(0, `hsla(${h}, 100%, 85%, ${(0.38 + 0.5 * est.pw) * dim})`);
     sg.addColorStop(1, `hsla(${h}, 100%, 60%, 0)`);
     c.fillStyle = sg;
     c.fillRect(q[0] - R * 0.4, q[1] - R * 0.4, R * 0.8, R * 0.8);
 
-    c.fillStyle = `hsla(${h}, 100%, 95%, 0.95)`;
+    c.fillStyle = `hsla(${h}, 100%, 95%, ${0.95 * dim})`;
     c.beginPath(); c.arc(q[0], q[1], 6 * dpr, 0, 6.283); c.fill();
 
-    c.fillStyle = '#ffedd5';
-    c.fillText((isDemo ? 'DEMO SUN ' : 'SUN ') + (est.el > 85 ? 'ZENITH' : `${est.az.toFixed(0)}° / `) + `${est.el.toFixed(0)}°`, q[0], q[1] - 14 * dpr);
+    if (!usingClockNow) {
+      c.fillStyle = '#ffedd5';
+      c.fillText((isDemo ? 'SUN ' : 'SUN ') + (est.el > 85 ? 'ZENITH' : `${est.az.toFixed(0)}° / `) + `${est.el.toFixed(0)}°`, q[0], q[1] - 14 * dpr);
+    }
   }
 
-  // Central Dome Origin Indicator
-  const o = proj(0, 0, 0);
-  const cg = c.createRadialGradient(o[0], o[1], 0, o[0], o[1], R * 0.3);
-  cg.addColorStop(0, 'hsla(195, 100%, 80%, 0.45)');
+  /* 6d. 3D Volumetric Passing Clouds & Moving Cloud Shadow Over Dome */
+  if (showCloudVisuals) {
+    const cloudVisAlpha = isDemo ? (simCloudMode === 1 ? 0.92 : 0.85) : clamp((cloudSt.pct - 25) / 50, 0.2, 0.88);
+    c.save();
+    c.globalCompositeOperation = 'source-over';
+
+    // Soft moving cloud shadow veil across the dome when a cloud occludes the sun beam
+    const shadowStrength = isDemo ? simSunOcclusion : clamp((cloudSt.pct - 35) / 55, 0, 0.8);
+    if (shadowStrength > 0.06) {
+      const qs = proj(0, 0.22, 0);
+      const shR = R * (0.95 + 0.35 * shadowStrength);
+      const shG = c.createRadialGradient(qs[0], qs[1], R * 0.1, qs[0], qs[1], shR);
+      shG.addColorStop(0, `rgba(8, 13, 26, ${0.42 * shadowStrength})`);
+      shG.addColorStop(0.65, `rgba(12, 19, 36, ${0.22 * shadowStrength})`);
+      shG.addColorStop(1, 'rgba(8, 13, 26, 0)');
+      c.fillStyle = shG;
+      c.fillRect(qs[0] - shR, qs[1] - shR, shR * 2, shR * 2);
+    }
+
+    // Project and depth-sort all 3D cloud puffs across the upper sky canopy
+    const drawPuffs = [];
+    for (const cl of skyClouds) {
+      if (Math.abs(cl.x) > 2.15 || Math.abs(cl.z) > 1.95) continue;
+      const edgeFade = clamp((2.15 - Math.abs(cl.x)) / 0.55, 0, 1) * clamp((1.95 - Math.abs(cl.z)) / 0.5, 0, 1);
+      if (edgeFade <= 0.02) continue;
+      for (const pf of PUFF_TEMPLATE) {
+        const wx = cl.x + pf[0] * cl.r;
+        const wy = cl.y + pf[1] * cl.r;
+        const wz = cl.z + pf[2] * cl.r;
+        const qp = proj(wx, wy, wz);
+        drawPuffs.push({
+          sx: qp[0], sy: qp[1], z2: qp[2],
+          pr: cl.r * pf[3] * R * qp[3] * 0.72,
+          al: pf[4] * cl.density * edgeFade * cloudVisAlpha,
+          topLit: pf[1] >= 0.04
+        });
+      }
+    }
+    drawPuffs.sort((a, b) => a.z2 - b.z2);
+
+    for (const pf of drawPuffs) {
+      const pg = c.createRadialGradient(
+        pf.sx - pf.pr * 0.15, pf.sy - pf.pr * 0.22, pf.pr * 0.06,
+        pf.sx, pf.sy, pf.pr
+      );
+      if (pf.topLit) {
+        pg.addColorStop(0, `rgba(226, 236, 248, ${0.34 * pf.al})`);
+        pg.addColorStop(0.5, `rgba(148, 169, 198, ${0.24 * pf.al})`);
+      } else {
+        pg.addColorStop(0, `rgba(100, 118, 145, ${0.36 * pf.al})`);
+        pg.addColorStop(0.55, `rgba(51, 65, 88, ${0.26 * pf.al})`);
+      }
+      pg.addColorStop(1, 'rgba(30, 41, 59, 0)');
+      c.fillStyle = pg;
+      c.beginPath();
+      c.arc(pf.sx, pf.sy, pf.pr, 0, 6.283);
+      c.fill();
+    }
+    c.restore();
+    c.globalCompositeOperation = 'lighter';
+  }
+
+  // Subtle Holographic Core Glow at Internal Cable Hub
+  const oHub = proj(0, 0.07, 0);
+  const cg = c.createRadialGradient(oHub[0], oHub[1], 0, oHub[0], oHub[1], R * 0.26);
+  cg.addColorStop(0, 'hsla(195, 100%, 76%, 0.34)');
   cg.addColorStop(1, 'hsla(195, 100%, 50%, 0)');
   c.fillStyle = cg;
-  c.fillRect(o[0] - R * 0.3, o[1] - R * 0.3, R * 0.6, R * 0.6);
+  c.fillRect(oHub[0] - R * 0.26, oHub[1] - R * 0.26, R * 0.52, R * 0.52);
 
   /* HUD & Telemetry Update Loop (10 Hz) */
   if (ts - hudT > 100) {
@@ -1224,22 +2482,77 @@ function draw(ts) {
     drawSparkline();
     drawPanelTilt(targetTilt, est.move);
 
-    // Left Telemetry Box
-    $('val-az').textContent = est.ok ? (est.el > 85 ? 'ZENITH' : `${est.az.toFixed(1)}°`) : '—°';
-    $('val-el').textContent = est.ok ? `${est.el.toFixed(1)}°` : '—°';
-    $('val-peak').textContent = `${(est.pw * 100).toFixed(1)}%`;
+    // Reflect live AUTO servo movement on the Servo Control sliders & readouts
+    if (typeof servoState !== 'undefined' && !servoState.manual && hasActiveTrack) {
+      const rb = Math.round(autoServo.base), rt = Math.round(autoServo.tilt);
+      $('lbl-servo-base').textContent = `${rb}°`;
+      $('lbl-servo-tilt').textContent = `${rt}°`;
+      $('sl-servo-base').value = rb;
+      $('sl-servo-tilt').value = rt;
+    }
+
+    // Cloud Cover & Solar Clock Card
+    {
+      const pct = Math.max(cloudSt.pct, isDemo && simCloudMode === 2 ? simSunOcclusion * 82 : 0);
+      $('cloud-pct').textContent = `${pct.toFixed(0)}%`;
+      $('cloud-label').textContent = (usingClockNow ? 'CLOUD OVERHEAD' : cloudSt.label).toUpperCase();
+      $('cloud-bar').style.width = `${clamp(pct, 0, 100)}%`;
+      $('cl-cues').textContent = `${(cloudSt.diffuse * 100).toFixed(0)}% · ${(cloudSt.flicker * 100).toFixed(0)}% · ${(cloudSt.drop * 100).toFixed(0)}%`;
+      $('lbl-solar-clock').textContent = `🕒 ${solarClock.timeStr}`;
+      $('lbl-clock-sun').textContent = solarClock.el > 0
+        ? `Est: ${solarClock.az.toFixed(0)}° / ${solarClock.el.toFixed(0)}°`
+        : 'Est: Below horizon';
+      if (!solarClock.useRealClock && document.activeElement !== $('sl-solar-time')) {
+        $('sl-solar-time').value = solarClock.simHours.toFixed(2);
+      }
+      const srcPill = $('cloud-track-src');
+      if (servoState.manual) {
+        srcPill.textContent = '🕹 MANUAL';
+        srcPill.style.background = 'rgba(245,158,11,0.18)';
+        srcPill.style.color = '#fcd34d';
+        srcPill.style.borderColor = 'rgba(245,158,11,0.4)';
+      } else if (usingClockNow) {
+        srcPill.textContent = '🕒 CLOCK TRACKING';
+        srcPill.style.background = 'rgba(167,139,250,0.22)';
+        srcPill.style.color = '#ddd6fe';
+        srcPill.style.borderColor = 'rgba(167,139,250,0.5)';
+      } else {
+        srcPill.textContent = '☀ SENSOR LOCK';
+        srcPill.style.background = 'rgba(16,185,129,0.16)';
+        srcPill.style.color = '#6ee7b7';
+        srcPill.style.borderColor = 'rgba(16,185,129,0.35)';
+      }
+    }
+
+    // Left Telemetry Box (Clock Sun during cloud cover, Weighted Multi-Sensor Angle Average otherwise)
+    const dispAz = usingClockNow ? solarClock.az : est.az;
+    const dispEl = usingClockNow ? Math.max(minElFloor, solarClock.el) : est.el;
+    const dispOk = usingClockNow || est.ok;
+    const avgRawCnt = raw.every(Number.isFinite) ? Math.round(raw.reduce((a, b) => a + b, 0) / N) : null;
+    $('val-az').textContent = dispOk ? (dispEl > 85 ? 'ZENITH' : `${dispAz.toFixed(1)}°`) : '—°';
+    $('val-el').textContent = dispOk ? `${dispEl.toFixed(1)}°` : '—°';
+    $('val-peak').textContent = `${(mxv * 100).toFixed(1)}%`;
+    $('val-avg').textContent = `${((est.avg || 0) * 100).toFixed(1)}%` + (avgRawCnt !== null ? ` · ${avgRawCnt} cnt` : '') + (est.activeCount >= 2 ? ` (${est.activeCount}/5 avg)` : '');
     $('val-ew').textContent = `${est.ew >= 0 ? '+' : ''}${est.ew.toFixed(2)}`;
+    $('val-method').textContent = usingClockNow
+      ? `Solar Clock (${solarClock.timeStr})`
+      : est.activeCount >= 2
+        ? `${est.activeCount}-Sensor Angle Avg (≥${minElFloor}°)`
+        : `Single Sensor (${minElFloor}°–90°)`;
 
     const sBadge = $('sky-badge');
-    sBadge.className = 'metric-badge ' + (est.sky === 'Direct light' ? 'direct' : est.sky === 'Diffuse (cloudy)' ? 'cloudy' : 'dark');
-    sBadge.textContent = est.sky.toUpperCase();
+    sBadge.className = 'metric-badge ' + (usingClockNow ? 'cloudy' : est.sky === 'Direct light' ? 'direct' : est.sky === 'Diffuse (cloudy)' ? 'cloudy' : 'dark');
+    sBadge.textContent = usingClockNow ? 'CLOUD · CLOCK MODE' : est.sky.toUpperCase();
 
     // Tracker Actuator Decision
     const dBox = $('decision-text');
     const tBadge = $('tilt-angle-badge');
     tBadge.textContent = `${targetTilt >= 0 ? '+' : ''}${targetTilt.toFixed(1)}°`;
 
-    if (est.move === 'east') {
+    if (est.move === 'clock') {
+      dBox.className = 'decision-indicator flat';
+      dBox.innerHTML = `<span style="color:#ddd6fe">🕒 FOLLOWING CLOCK · ${solarClock.timeStr} (${solarClock.az.toFixed(0)}°/${solarClock.el.toFixed(0)}°)</span>`;
+    } else if (est.move === 'east') {
       dBox.className = 'decision-indicator east';
       dBox.innerHTML = `<span>▶ TILTING EAST (+${Math.abs(est.ew).toFixed(2)})</span>`;
     } else if (est.move === 'west') {
@@ -1277,10 +2590,25 @@ $('btn-serial').onclick = connectSerial;
 $('btn-serial').disabled = !('serial' in navigator);
 if ($('btn-serial').disabled) $('btn-serial').title = 'Web Serial requires Chrome or Edge';
 
+if ($('btn-r4-usb')) {
+  $('btn-r4-usb').onclick = connectDirectR4Usb;
+  $('btn-r4-usb').disabled = !('serial' in navigator);
+  if ($('btn-r4-usb').disabled) $('btn-r4-usb').title = 'Web Serial requires Chrome or Edge';
+}
+
 $('btn-demo').onclick = () => {
   demoOn = !demoOn;
+  if (!demoOn) {
+    cloudSimModeOn = false;
+    simCloudMode = 0;
+    if (!servoState.manual) {
+      autoServo.wasSimTx = false;
+      sendDeviceCommand('CMD:AUTO');
+    }
+  }
   $('btn-demo').classList.toggle('active', demoOn);
   updateStatusPill();
+  if (typeof updateSimCloudBtnLabel === 'function') updateSimCloudBtnLabel();
 };
 if (demoOn) $('btn-demo').classList.add('active');
 
@@ -1343,6 +2671,8 @@ function setServoMode(isManual) {
 }
 
 function queueManualServoTx() {
+  servoState.base = clampServoBase(servoState.base);
+  servoState.tilt = clampServoTilt(servoState.tilt);
   $('lbl-servo-base').textContent = `${servoState.base}°`;
   $('lbl-servo-tilt').textContent = `${servoState.tilt}°`;
   $('sl-servo-base').value = servoState.base;
@@ -1361,8 +2691,10 @@ function queueManualServoTx() {
 $('btn-mode-auto').onclick   = () => setServoMode(false);
 $('btn-mode-manual').onclick = () => setServoMode(true);
 
-$('sl-servo-base').oninput = e => { servoState.base = +e.target.value; queueManualServoTx(); };
-$('sl-servo-tilt').oninput = e => { servoState.tilt = +e.target.value; queueManualServoTx(); };
+$('sl-servo-base').oninput = e => { servoState.base = clampServoBase(+e.target.value); queueManualServoTx(); };
+$('sl-servo-tilt').oninput = e => { servoState.tilt = clampServoTilt(+e.target.value); queueManualServoTx(); };
+$('sl-servo-base').onchange = e => { servoState.base = clampServoBase(+e.target.value); sendDeviceCommand(`CMD:MANUAL,${servoState.base},${servoState.tilt}`); };
+$('sl-servo-tilt').onchange = e => { servoState.tilt = clampServoTilt(+e.target.value); sendDeviceCommand(`CMD:MANUAL,${servoState.base},${servoState.tilt}`); };
 
 $('jog-center').onclick = () => {
   servoState.base = 90; servoState.tilt = 90;
@@ -1373,8 +2705,8 @@ function bindHoldJog(btnId, dBase, dTilt) {
   const el = $(btnId);
   let holdInt = null;
   const stepOnce = () => {
-    servoState.base = clamp(servoState.base + dBase, 0, 180);
-    servoState.tilt = clamp(servoState.tilt + dTilt, 0, 180);
+    servoState.base = clampServoBase(servoState.base + dBase);
+    servoState.tilt = clampServoTilt(servoState.tilt + dTilt);
     queueManualServoTx();
   };
   const stopHold = () => { if (holdInt) { clearInterval(holdInt); holdInt = null; } };
@@ -1393,17 +2725,594 @@ bindHoldJog('jog-right', +2,  0);
 bindHoldJog('jog-up',     0, +2);
 bindHoldJog('jog-down',   0, -2);
 
+/* ============================================================
+   DOME ↔ SERVO DIRECTION ALIGNMENT & MAX ROTATION CAPS
+   Logical Base: 90 = tracker faces `fwdAz` (dome compass), +angle = clockwise seen from above.
+   Logical Tilt: 90 = flat (zenith), >90 leans toward tracker front, <90 leans toward its back.
+   Max Rotation Caps: Base clamped to [90 - maxBase, 90 + maxBase], Tilt clamped to [90 - maxTilt, 90 + maxTilt].
+   ============================================================ */
+const servoCfg = { invBase: true, invTilt: false, fwdAz: 0, domeMounted: false, maxBase: 65, maxTilt: 45 };
+try {
+  const sc = JSON.parse(localStorage.getItem('dome5-servo-cfg') || 'null');
+  if (sc) {
+    servoCfg.invBase = !!sc.invBase; servoCfg.invTilt = !!sc.invTilt;
+    servoCfg.fwdAz = Number.isFinite(+sc.fwdAz) ? ((+sc.fwdAz % 360) + 360) % 360 : 0;
+    servoCfg.domeMounted = !!sc.domeMounted;
+    if (Number.isFinite(+sc.maxBase)) servoCfg.maxBase = clamp(Math.round(+sc.maxBase), 15, 85);
+    if (Number.isFinite(+sc.maxTilt)) servoCfg.maxTilt = clamp(Math.round(+sc.maxTilt), 15, 60);
+  }
+} catch (_) {}
+
+function clampServoBase(b) { return clamp(b, 90 - servoCfg.maxBase, 90 + servoCfg.maxBase); }
+function clampServoTilt(t) { return clamp(t, 90 - servoCfg.maxTilt, 90 + servoCfg.maxTilt); }
+
+function refreshServoCapUI() {
+  const bMin = 90 - servoCfg.maxBase, bMax = 90 + servoCfg.maxBase;
+  const tMin = 90 - servoCfg.maxTilt, tMax = 90 + servoCfg.maxTilt;
+  $('sl-servo-base').min = bMin; $('sl-servo-base').max = bMax;
+  $('sl-servo-tilt').min = tMin; $('sl-servo-tilt').max = tMax;
+  $('cfg-max-base').value = servoCfg.maxBase;
+  $('cfg-max-tilt').value = servoCfg.maxTilt;
+  if ($('lbl-cap-range')) $('lbl-cap-range').textContent = `[${bMin}°..${bMax}° / ${tMin}°..${tMax}°]`;
+  servoState.base = clampServoBase(servoState.base);
+  servoState.tilt = clampServoTilt(servoState.tilt);
+  autoServo.base  = clampServoBase(autoServo.base);
+  autoServo.tilt  = clampServoTilt(autoServo.tilt);
+}
+
+let aimRear = false;
+const wrap180 = a => { a = ((a + 180) % 360 + 360) % 360; return a - 180; };
+
+function aimToServo(azDeg, elDeg) {
+  // Never rotate solar panel down to 0° elevation (minimum elevation = min photodiode inclination, 30°)
+  const minEl = typeof getMinSensorEl === 'function' ? getMinSensorEl() : 30;
+  const zen = 90 - clamp(elDeg, minEl, 90);
+  if (zen < 7) return [clampServoBase(Math.round(autoServo.base)), 90];
+  const rel = wrap180(azDeg - servoCfg.fwdAz), ar = Math.abs(rel);
+  if (aimRear) { if (ar < 82) aimRear = false; } else if (ar > 98) aimRear = true;
+  const b = aimRear ? 90 + wrap180(rel + 180) : 90 + rel;
+  const t = aimRear ? 90 - zen : 90 + zen;
+  return [clampServoBase(Math.round(b)), clampServoTilt(Math.round(t))];
+}
+function servoToAim(b, t) {
+  const front = t >= 90;
+  const zen = Math.abs(t - 90);
+  const rel = front ? (b - 90) : wrap180(b - 90 + 180);
+  return { az: (((servoCfg.fwdAz + rel) % 360) + 360) % 360, el: 90 - zen };
+}
+function sendServoCfg() {
+  saveServoCfgLocal();
+  sendDeviceCommand(`CMD:SERVOCFG,${servoCfg.invBase ? 1 : 0},${servoCfg.invTilt ? 1 : 0},${servoCfg.fwdAz.toFixed(1)},${servoCfg.domeMounted ? 1 : 0}`);
+  setTimeout(() => sendDeviceCommand(`CMD:SERVOLIM,${servoCfg.maxBase},${servoCfg.maxTilt}`), 55);
+}
+function saveServoCfgLocal() { try { localStorage.setItem('dome5-servo-cfg', JSON.stringify(servoCfg)); } catch (_) {} }
+
+$('chk-inv-base').checked = servoCfg.invBase;
+$('chk-inv-tilt').checked = servoCfg.invTilt;
+$('cfg-fwd-az').value = servoCfg.fwdAz;
+$('chk-dome-mounted').checked = servoCfg.domeMounted;
+refreshServoCapUI();
+
+$('chk-inv-base').onchange = e => { servoCfg.invBase = e.target.checked; sendServoCfg(); };
+$('chk-inv-tilt').onchange = e => { servoCfg.invTilt = e.target.checked; sendServoCfg(); };
+$('cfg-fwd-az').onchange = e => { servoCfg.fwdAz = (((+e.target.value || 0) % 360) + 360) % 360; sendServoCfg(); };
+$('chk-dome-mounted').onchange = e => { servoCfg.domeMounted = e.target.checked; sendServoCfg(); };
+$('cfg-max-base').onchange = e => {
+  servoCfg.maxBase = clamp(Math.round(+e.target.value || 65), 15, 85);
+  refreshServoCapUI();
+  sendServoCfg();
+};
+$('cfg-max-tilt').onchange = e => {
+  servoCfg.maxTilt = clamp(Math.round(+e.target.value || 45), 15, 60);
+  refreshServoCapUI();
+  sendServoCfg();
+};
+
+function aimAt(az, el) {
+  aimRear = false;
+  const [b, t] = aimToServo(az, el);
+  servoState.base = b; servoState.tilt = t;
+  queueManualServoTx();
+}
+$('aim-n').onclick = () => aimAt(0 + dirCal.yawOffset, getMinSensorEl());
+$('aim-e').onclick = () => aimAt(90 + dirCal.yawOffset, getMinSensorEl());
+$('aim-s').onclick = () => aimAt(180 + dirCal.yawOffset, getMinSensorEl());
+$('aim-w').onclick = () => aimAt(270 + dirCal.yawOffset, getMinSensorEl());
+$('aim-z').onclick = () => aimAt(servoCfg.fwdAz, 90);
+
+function updateSimCloudBtnLabel() {
+  if ($('btn-sim-cloud')) {
+    $('btn-sim-cloud').textContent = 'Sky: ' + ['Clear', 'Overcast', 'Passing'][simCloudMode];
+  }
+  if ($('btn-cloud-sim-run')) {
+    const running = demoOn && simCloudMode === 2;
+    $('btn-cloud-sim-run').textContent = running ? '⏹ Stop Sim' : '▶ Cloud Sim';
+    $('btn-cloud-sim-run').style.background = running ? 'rgba(167,139,250,0.25)' : '';
+  }
+}
+
+$('btn-sim-cloud').onclick = () => {
+  simCloudMode = (simCloudMode + 1) % 3;
+  cloudSimModeOn = simCloudMode > 0;
+  if (simCloudMode > 0 && !demoOn) $('btn-demo').click();
+  if (simCloudMode === 2) spawnCloudOverSun();
+  updateSimCloudBtnLabel();
+};
+
+$('btn-cloud-sim-run').onclick = () => {
+  const running = demoOn && simCloudMode === 2;
+  if (running) {
+    simCloudMode = 0;
+    cloudSimModeOn = false;
+    if (demoOn) $('btn-demo').click();
+  } else {
+    simCloudMode = 2;
+    cloudSimModeOn = true;
+    if (servoState.manual) setServoMode(false);
+    spawnCloudOverSun();
+  }
+  updateSimCloudBtnLabel();
+};
+
+$('btn-spawn-cloud').onclick = () => {
+  cloudSimModeOn = true;
+  if (servoState.manual) setServoMode(false);
+  spawnCloudOverSun();
+  updateSimCloudBtnLabel();
+};
+
+$('sl-solar-time').oninput = e => {
+  solarClock.useRealClock = false;
+  $('chk-real-clock').checked = false;
+  solarClock.simHours = parseFloat(e.target.value) || 12;
+  stepSolarClock(performance.now());
+};
+
+$('chk-clock-fallback').onchange = e => {
+  solarClock.followInCloud = e.target.checked;
+};
+
+$('chk-real-clock').onchange = e => {
+  solarClock.useRealClock = e.target.checked;
+  $('sl-solar-time').disabled = solarClock.useRealClock;
+};
+
+$('cfg-lat').value = solarClock.latDeg;
+$('cfg-lat').onchange = e => {
+  solarClock.latDeg = clamp(parseFloat(e.target.value) || 0, -65, 65);
+  $('cfg-lat').value = solarClock.latDeg;
+  try { localStorage.setItem('dome5-lat', String(solarClock.latDeg)); } catch (_) {}
+};
+updateSimCloudBtnLabel();
+
 // Keyboard toggles + Arrow-Key Servo Jogging when in Manual Mode
 addEventListener('keydown', e => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
   if (e.key === 'h' || e.key === 'H') $('hud').classList.toggle('hide');
-  if (e.key === 'Escape') $('modal-settings').classList.remove('open');
+  if (e.key === 'Escape') {
+    $('modal-settings').classList.remove('open');
+    $('modal-cal-dir').classList.remove('open');
+    stopFlashlightWizard();
+  }
   if (servoState.manual) {
-    if (e.key === 'ArrowLeft')  { e.preventDefault(); servoState.base = clamp(servoState.base - 2, 0, 180); queueManualServoTx(); }
-    if (e.key === 'ArrowRight') { e.preventDefault(); servoState.base = clamp(servoState.base + 2, 0, 180); queueManualServoTx(); }
-    if (e.key === 'ArrowUp')    { e.preventDefault(); servoState.tilt = clamp(servoState.tilt + 2, 0, 180); queueManualServoTx(); }
-    if (e.key === 'ArrowDown')  { e.preventDefault(); servoState.tilt = clamp(servoState.tilt - 2, 0, 180); queueManualServoTx(); }
+    if (e.key === 'ArrowLeft')  { e.preventDefault(); servoState.base = clampServoBase(servoState.base - 2); queueManualServoTx(); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); servoState.base = clampServoBase(servoState.base + 2); queueManualServoTx(); }
+    if (e.key === 'ArrowUp')    { e.preventDefault(); servoState.tilt = clampServoTilt(servoState.tilt + 2); queueManualServoTx(); }
+    if (e.key === 'ArrowDown')  { e.preventDefault(); servoState.tilt = clampServoTilt(servoState.tilt - 2); queueManualServoTx(); }
   }
 });
+
+/* ============================================================
+   SENSOR DIRECTION CALIBRATION STUDIO (WIZARD + MANUAL + SYNC)
+   ============================================================ */
+const wizState = {
+  active: false,
+  step: 0,                  // 0=TOP, 1=NORTH, 2=EAST, 3=SOUTH, 4=WEST
+  baseline: [0, 0, 0, 0, 0],
+  assignedHw: [-1, -1, -1, -1, -1],
+  peakHoldHw: -1,
+  peakHoldFrames: 0
+};
+
+// Build 5 Live Raw Hardware Meters (CH1..CH5) inside Wizard
+$('hw-live-meters').innerHTML = HW_LABELS.map((lbl, hw) => `
+  <div class="hw-live-cell" id="hw-cell-${hw}">
+    <div style="font-weight:700;color:#fff;">${HW_SHORT[hw]}</div>
+    <div class="hw-bar-bg"><div class="hw-bar-fg" id="hw-bar-${hw}"></div></div>
+    <div id="hw-cnt-${hw}" style="color:var(--text-muted)">— cnt</div>
+    <div id="hw-delta-${hw}" style="color:var(--accent-cyan);font-size:9.5px;">Δ 0</div>
+  </div>
+`).join('');
+
+function saveDirCalLocal() {
+  try {
+    localStorage.setItem('dome5-dir-cal', JSON.stringify(dirCal));
+  } catch (_) {}
+}
+
+async function syncCalibrationToHardware(silent = false) {
+  recomputeSensorGeometry();
+  saveDirCalLocal();
+
+  const mapCmd  = `CMD:CALMAP,${dirCal.channelMap.join(',')}`;
+  const angFlat = CFG.sensors.map(([az, el]) => `${az.toFixed(1)},${el.toFixed(1)}`).join(',');
+  const angCmd  = `CMD:CALANG,${angFlat}`;
+  const gainCmd = `CMD:CALGAIN,${dirCal.gains.map(g => g.toFixed(2)).join(',')}`;
+
+  await sendDeviceCommand(mapCmd);
+  setTimeout(() => sendDeviceCommand(angCmd), 60);
+  setTimeout(() => sendDeviceCommand(gainCmd), 120);
+  setTimeout(() => sendServoCfg(), 180);
+
+  if (!silent && $('cal-sync-status')) {
+    const via = (serialWriter || (activeWs && activeWs.readyState === 1) || ($('chk-wifi-direct') && $('chk-wifi-direct').checked))
+      ? 'Saved & transmitted to ESP32 / UNO R4 WiFi!'
+      : 'Saved locally (will auto-sync when ESP32 / Wi-Fi connects)';
+    $('cal-sync-status').textContent = `✓ ${via}`;
+  }
+}
+
+function renderCalTable() {
+  $('cfg-yaw-offset').value = dirCal.yawOffset;
+  $('lbl-yaw-offset').textContent = `${dirCal.yawOffset > 0 ? '+' : ''}${dirCal.yawOffset}°`;
+
+  const tbody = $('cal-table-body');
+  tbody.innerHTML = CFG.names.map((dirName, slot) => {
+    const curHw = dirCal.channelMap[slot];
+    const opts = HW_LABELS.map((hwLbl, hwIdx) =>
+      `<option value="${hwIdx}" ${hwIdx === curHw ? 'selected' : ''}>${hwLbl}</option>`
+    ).join('');
+    const [bAz, bEl] = dirCal.baseAngles[slot];
+    const g = dirCal.gains[slot];
+    const [xm, ym, zm] = CAD_MM[slot];
+    return `
+      <tr>
+        <td style="font-weight:700;color:#fff;">
+          S${slot+1} · ${dirName}
+          <div style="font-size:10px;color:var(--accent-cyan);font-family:var(--font-mono);font-weight:500;margin-top:1px;">
+            CAD (${xm >= 0 ? '+' : ''}${xm.toFixed(1)}, ${ym >= 0 ? '+' : ''}${ym.toFixed(1)}, ${zm.toFixed(1)}) mm
+          </div>
+        </td>
+        <td>
+          <select class="cal-select" data-cal-slot="${slot}">
+            ${opts}
+          </select>
+        </td>
+        <td>
+          <span class="pulse-tag" id="cal-sig-${slot}">0 cnt</span>
+        </td>
+        <td>
+          <input type="number" class="cal-num" data-az-slot="${slot}" min="0" max="359" step="1" value="${bAz}" ${slot === 0 && bEl >= 89.5 ? 'disabled title="Zenith sensor faces straight up (90° el)"' : ''}>
+        </td>
+        <td>
+          <input type="number" class="cal-num" data-el-slot="${slot}" min="0" max="90" step="1" value="${bEl}">
+        </td>
+        <td>
+          <input type="number" class="cal-num" data-gain-slot="${slot}" min="0.25" max="3.00" step="0.05" value="${g.toFixed(2)}">
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  // Bind pin swap selects (conflict-free 1-to-1 swap!)
+  tbody.querySelectorAll('select[data-cal-slot]').forEach(sel => {
+    sel.onchange = e => {
+      const slot = +e.target.dataset.calSlot;
+      const newHw = +e.target.value;
+      const prevHw = dirCal.channelMap[slot];
+      const otherSlot = dirCal.channelMap.indexOf(newHw);
+      if (otherSlot >= 0 && otherSlot !== slot) {
+        dirCal.channelMap[otherSlot] = prevHw;
+      }
+      dirCal.channelMap[slot] = newHw;
+      recomputeSensorGeometry();
+      saveDirCalLocal();
+      renderCalTable();
+    };
+  });
+
+  tbody.querySelectorAll('input[data-az-slot]').forEach(inp => {
+    inp.onchange = e => {
+      const slot = +e.target.dataset.azSlot;
+      dirCal.baseAngles[slot][0] = (((+e.target.value || 0) % 360) + 360) % 360;
+      recomputeSensorGeometry();
+      saveDirCalLocal();
+    };
+  });
+
+  tbody.querySelectorAll('input[data-el-slot]').forEach(inp => {
+    inp.onchange = e => {
+      const slot = +e.target.dataset.elSlot;
+      dirCal.baseAngles[slot][1] = clamp(+e.target.value || 0, 0, 90);
+      recomputeSensorGeometry();
+      saveDirCalLocal();
+      renderCalTable();
+    };
+  });
+
+  tbody.querySelectorAll('input[data-gain-slot]').forEach(inp => {
+    inp.onchange = e => {
+      const slot = +e.target.dataset.gainSlot;
+      dirCal.gains[slot] = clamp(+e.target.value || 1, 0.25, 3.0);
+      recomputeSensorGeometry();
+      saveDirCalLocal();
+    };
+  });
+}
+
+function captureAmbientBaseline() {
+  for (let hw = 0; hw < N; hw++) {
+    wizState.baseline[hw] = Number.isFinite(rawHw[hw]) ? rawHw[hw] : 160;
+  }
+}
+
+function updateWizardUI() {
+  const pills = document.querySelectorAll('#wiz-steps-bar .cal-step-pill');
+  pills.forEach((p, idx) => {
+    p.classList.toggle('active', wizState.active && wizState.step === idx);
+    p.classList.toggle('done', wizState.assignedHw[idx] >= 0);
+    const hw = wizState.assignedHw[idx];
+    const baseTxt = `${idx+1}. ${CFG.shortNames[idx]}`;
+    p.textContent = hw >= 0 ? `✓ ${baseTxt} (${HW_SHORT[hw]})` : baseTxt;
+  });
+
+  $('btn-wiz-start').style.display   = wizState.active ? 'none' : 'inline-flex';
+  $('btn-wiz-capture').style.display = wizState.active ? 'inline-flex' : 'none';
+  $('btn-wiz-stop').style.display    = wizState.active ? 'inline-flex' : 'none';
+
+  if (wizState.active) {
+    const dirLbl = CFG.names[wizState.step].toUpperCase();
+    $('wiz-instruction').innerHTML =
+      `Step <b>${wizState.step + 1}/5</b>: Shine a bright flashlight directly onto the <b style="color:var(--accent)">${dirLbl}</b> photodiode (auto-locks on strong peak, or click <b>Lock Peak Channel</b>).`;
+  }
+}
+
+function startFlashlightWizard() {
+  // Ensure there is a signal source (if disconnected and demo is off, enable baseline sim so virtual torch works)
+  captureAmbientBaseline();
+  wizState.active = true;
+  wizState.step = 0;
+  wizState.assignedHw = [-1, -1, -1, -1, -1];
+  wizState.peakHoldHw = -1;
+  wizState.peakHoldFrames = 0;
+  updateWizardUI();
+}
+
+function stopFlashlightWizard() {
+  wizState.active = false;
+  simTorchDir = -1;
+  updateWizardUI();
+}
+
+function lockWizardStepWithHw(bestHw) {
+  if (bestHw < 0 || bestHw >= N) return;
+  wizState.assignedHw[wizState.step] = bestHw;
+
+  // Apply immediately into dirCal.channelMap via conflict-free swap
+  const prevHw = dirCal.channelMap[wizState.step];
+  const other = dirCal.channelMap.indexOf(bestHw);
+  if (other >= 0 && other !== wizState.step) dirCal.channelMap[other] = prevHw;
+  dirCal.channelMap[wizState.step] = bestHw;
+
+  wizState.peakHoldHw = -1;
+  wizState.peakHoldFrames = 0;
+  simTorchDir = -1;
+
+  // If 4 of 5 steps are assigned, auto-complete the 5th remaining pin!
+  if (wizState.step === 3) {
+    const used = new Set(wizState.assignedHw.slice(0, 4));
+    for (let h = 0; h < N; h++) {
+      if (!used.has(h)) {
+        wizState.assignedHw[4] = h;
+        dirCal.channelMap[4] = h;
+        break;
+      }
+    }
+    wizState.active = false;
+    recomputeSensorGeometry();
+    renderCalTable();
+    updateWizardUI();
+    syncCalibrationToHardware(false);
+    $('wiz-instruction').innerHTML =
+      `<b style="color:var(--accent-green)">✓ All 5 sensor directions calibrated!</b> Move your flashlight around the dome to verify live 3D tracking.`;
+    return;
+  }
+
+  wizState.step++;
+  captureAmbientBaseline();
+  recomputeSensorGeometry();
+  renderCalTable();
+  updateWizardUI();
+}
+
+function findCurrentBestUnassignedHw() {
+  const used = new Set(wizState.assignedHw.slice(0, wizState.step));
+  let bestHw = -1, bestDelta = -Infinity, secondDelta = -Infinity;
+  for (let hw = 0; hw < N; hw++) {
+    if (used.has(hw)) continue;
+    const v = Number.isFinite(rawHw[hw]) ? rawHw[hw] : 0;
+    const d = v - wizState.baseline[hw];
+    if (d > bestDelta) {
+      secondDelta = bestDelta;
+      bestDelta = d;
+      bestHw = hw;
+    } else if (d > secondDelta) {
+      secondDelta = d;
+    }
+  }
+  return { bestHw, bestDelta, secondDelta };
+}
+
+function onCalibrationFrame() {
+  if (!$('modal-cal-dir').classList.contains('open')) return;
+
+  // Update 5 hardware meters & table live tags
+  let maxRaw = 0, maxHw = -1;
+  for (let hw = 0; hw < N; hw++) {
+    const v = Number.isFinite(rawHw[hw]) ? rawHw[hw] : 0;
+    if (v > maxRaw) { maxRaw = v; maxHw = hw; }
+  }
+
+  const { bestHw, bestDelta, secondDelta } = findCurrentBestUnassignedHw();
+
+  for (let hw = 0; hw < N; hw++) {
+    const v = Number.isFinite(rawHw[hw]) ? Math.round(rawHw[hw]) : 0;
+    const d = Math.round(v - (wizState.baseline[hw] || 0));
+    const bar = $(`hw-bar-${hw}`), cntEl = $(`hw-cnt-${hw}`), dEl = $(`hw-delta-${hw}`), cell = $(`hw-cell-${hw}`);
+    if (bar) bar.style.width = `${clamp((v / CFG.adc) * 100, 2, 100)}%`;
+    if (cntEl) cntEl.textContent = `${v} cnt`;
+    if (dEl) dEl.textContent = `Δ ${d >= 0 ? '+' : ''}${d}`;
+    const isStrongPeak = wizState.active ? (hw === bestHw && bestDelta > 300) : (hw === maxHw && v > 900);
+    if (cell) cell.classList.toggle('peak', isStrongPeak);
+  }
+
+  for (let s = 0; s < N; s++) {
+    const tag = $(`cal-sig-${s}`);
+    if (!tag) continue;
+    const hw = dirCal.channelMap[s];
+    const v = Number.isFinite(rawHw[hw]) ? Math.round(rawHw[hw]) : 0;
+    const hot = (hw === maxHw && v > 800);
+    tag.className = 'pulse-tag' + (hot ? ' hot' : '');
+    tag.textContent = hot ? `★ ${v} cnt` : `${v} cnt`;
+  }
+
+  // Auto-lock in Flashlight Wizard if one unassigned channel rises sharply and holds for ~0.55 s
+  if (wizState.active && bestHw >= 0 && bestDelta > 480 && bestDelta > Math.max(200, secondDelta * 1.75)) {
+    if (wizState.peakHoldHw === bestHw) {
+      wizState.peakHoldFrames++;
+      if (wizState.peakHoldFrames >= 11) {
+        lockWizardStepWithHw(bestHw);
+      }
+    } else {
+      wizState.peakHoldHw = bestHw;
+      wizState.peakHoldFrames = 1;
+    }
+  } else {
+    wizState.peakHoldFrames = Math.max(0, wizState.peakHoldFrames - 1);
+  }
+}
+
+// Open / Close Calibration Studio
+function openCalModal() {
+  captureAmbientBaseline();
+  renderCalTable();
+  updateWizardUI();
+  $('wiz-sim-bar').style.display = connected ? 'none' : 'flex';
+  $('modal-cal-dir').classList.add('open');
+  onCalibrationFrame();
+}
+
+$('btn-cal-dir').onclick = openCalModal;
+$('btn-close-cal-dir').onclick = () => {
+  stopFlashlightWizard();
+  $('modal-cal-dir').classList.remove('open');
+};
+for (let i = 0; i < N; i++) {
+  const card = $(`scard-${i}`);
+  if (card) card.onclick = openCalModal;
+}
+
+$('btn-wiz-start').onclick = startFlashlightWizard;
+$('btn-wiz-stop').onclick = stopFlashlightWizard;
+$('btn-wiz-capture').onclick = () => {
+  const { bestHw } = findCurrentBestUnassignedHw();
+  if (bestHw >= 0) lockWizardStepWithHw(bestHw);
+};
+
+document.querySelectorAll('#wiz-steps-bar .cal-step-pill').forEach(pill => {
+  pill.onclick = () => {
+    if (!wizState.active) wizState.active = true;
+    wizState.step = +pill.dataset.wstep;
+    captureAmbientBaseline();
+    updateWizardUI();
+  };
+});
+
+// Virtual Torch & Simulated Wire Scrambler (for testing calibration without hardware)
+$('btn-sim-scramble').onclick = () => {
+  const arr = [0, 1, 2, 3, 4];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = (Math.random() * (i + 1)) | 0;
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  simHwPerm = arr;
+  if (!demoOn) {
+    demo(0);
+    captureAmbientBaseline();
+  }
+  $('wiz-instruction').innerHTML =
+    `Simulated ESP32 wires randomly shuffled! Click <b>Start Flashlight Wizard</b>, then hold each <b>Torch → ...</b> button to auto-calibrate.`;
+};
+
+document.querySelectorAll('.sim-torch-btn').forEach(btn => {
+  const dir = +btn.dataset.tdir;
+  const on  = e => { e.preventDefault(); if (wizState.active && simTorchDir < 0) captureAmbientBaseline(); simTorchDir = dir; };
+  const offFn = () => { simTorchDir = -1; };
+  btn.addEventListener('pointerdown', on);
+  window.addEventListener('pointerup', offFn);
+  window.addEventListener('pointercancel', offFn);
+});
+
+// Quick Ring Rotation, Axis Swap, and Preset Handlers
+// Ring indices in dirCal.channelMap: 1=North, 2=East, 3=South, 4=West
+$('cal-rot-cw').onclick = () => {
+  const [t, n, e, s, w] = dirCal.channelMap;
+  dirCal.channelMap = [t, w, n, e, s];
+  recomputeSensorGeometry(); saveDirCalLocal(); renderCalTable();
+};
+$('cal-rot-ccw').onclick = () => {
+  const [t, n, e, s, w] = dirCal.channelMap;
+  dirCal.channelMap = [t, e, s, w, n];
+  recomputeSensorGeometry(); saveDirCalLocal(); renderCalTable();
+};
+$('cal-flip-ew').onclick = () => {
+  const tmp = dirCal.channelMap[2];
+  dirCal.channelMap[2] = dirCal.channelMap[4];
+  dirCal.channelMap[4] = tmp;
+  recomputeSensorGeometry(); saveDirCalLocal(); renderCalTable();
+};
+$('cal-flip-ns').onclick = () => {
+  const tmp = dirCal.channelMap[1];
+  dirCal.channelMap[1] = dirCal.channelMap[3];
+  dirCal.channelMap[3] = tmp;
+  recomputeSensorGeometry(); saveDirCalLocal(); renderCalTable();
+};
+$('cal-preset-30').onclick = () => {
+  dirCal.baseAngles = [[0,90],[0,30],[90,30],[180,30],[270,30]];
+  recomputeSensorGeometry(); saveDirCalLocal(); renderCalTable();
+};
+$('cal-preset-45').onclick = () => {
+  dirCal.baseAngles = [[0,90],[0,45],[90,45],[180,45],[270,45]];
+  recomputeSensorGeometry(); saveDirCalLocal(); renderCalTable();
+};
+$('cal-preset-55').onclick = () => {
+  dirCal.baseAngles = [[0,90],[0,55],[90,55],[180,55],[270,55]];
+  recomputeSensorGeometry(); saveDirCalLocal(); renderCalTable();
+};
+$('cal-reset-all').onclick = () => {
+  stopFlashlightWizard();
+  dirCal.channelMap = [0, 1, 2, 3, 4];
+  dirCal.baseAngles = DEFAULT_BASE_ANGLES.map(p => [...p]);
+  dirCal.yawOffset = 0;
+  dirCal.gains = [1, 1, 1, 1, 1];
+  simHwPerm = [0, 1, 2, 3, 4];
+  recomputeSensorGeometry();
+  renderCalTable();
+  sendDeviceCommand('CMD:CALRESET');
+  saveDirCalLocal();
+  $('cal-sync-status').textContent = '✓ Reset to factory default pin & 30° dome orientation';
+};
+
+$('cfg-yaw-offset').oninput = e => {
+  dirCal.yawOffset = +e.target.value;
+  $('lbl-yaw-offset').textContent = `${dirCal.yawOffset > 0 ? '+' : ''}${dirCal.yawOffset}°`;
+  recomputeSensorGeometry();
+  saveDirCalLocal();
+};
+
+$('btn-cal-save').onclick = () => {
+  syncCalibrationToHardware(false);
+};
 </script>
 </body>
 </html>

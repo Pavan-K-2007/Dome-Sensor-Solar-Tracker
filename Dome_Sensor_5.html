@@ -37,7 +37,8 @@ small{display:block;margin-top:2px;color:rgba(234,234,245,.45)}
   <div id="names"></div>
   <div id="raw"></div>
   <button id="bs">USB serial</button><button id="bw">WebSocket</button>
-  <button id="bz">Zero (dark)</button><button id="br">Reset zero</button><button id="bd">Demo</button><button id="bv">Reset view</button>
+  <button id="bz">Zero (dark)</button><button id="br">Reset zero</button><button id="bd">Demo</button><button id="bc" title="Simulate passing 3D clouds + Solar Clock tracking">☁ Cloud Sim</button><button id="bv">Reset view</button>
+  <button id="bcal" title="Open Direction Calibration Studio in index.html">Calibrate dirs</button>
   <small>Mouse: drag = orbit · Shift or right-drag = pan · scroll = zoom · double-click = reset view</small>
   <small>Press H to hide this panel</small>
 </div>
@@ -71,7 +72,7 @@ const CFG={
 
   // PLACEHOLDER: [azimuth, elevation] in degrees of S1..S5 - measure these on your real dome.
   // azimuth 0 = front of the dome, 90 = east side, 180 = back, 270 = west side. elevation 90 = straight up.
-  sensors:[[0,90],[0,55],[90,55],[180,55],[270,55]],
+  sensors:[[0,90],[0,30],[90,30],[180,30],[270,30]],
   names:['Top','N','E','S','W'],           // PLACEHOLDER: labels
 
   gain:[1,1,1,1,1],             // PLACEHOLDER: per-sensor gain match (1 = no change). Change after your lamp calibration.
@@ -104,23 +105,66 @@ const HOOKS={
 
 const D=Math.PI/180;
 const N=CFG.sensors.length;
-const S=CFG.sensors.map(([a,e])=>[Math.cos(e*D)*Math.sin(a*D),Math.sin(e*D),Math.cos(e*D)*Math.cos(a*D)]);
+let channelMap=[0,1,2,3,4],yawOffset=0;
+const S=CFG.sensors.map(()=>[0,1,0]);
+const SPOS=CFG.sensors.map(()=>[0,0.88,0]);
+const SPIV=CFG.sensors.map(()=>[0,0.752,0]);
 const val=Array(N).fill(0),sm=Array(N).fill(0),raw=Array(N).fill(NaN);
-let off=CFG.offset.slice();          // dark offsets (counts)
+let off=CFG.offset.slice();          // dark offsets (counts, indexed by physical HW channel)
 let last=-1e9,src='idle',connected=false,demoOn=P.get('demo')==='1',cnt=0,hz=0,hzT=0,zeroing=null;
 const $=id=>document.getElementById(id);
+
+function recomputeCadPositions(){
+  CFG.sensors.forEach(([az,el],i)=>{
+    const nx=Math.cos(el*D)*Math.sin(az*D),ny=Math.sin(el*D),nz=Math.cos(el*D)*Math.cos(az*D);
+    S[i]=[nx,ny,nz];
+    if(el>=85){
+      SPIV[i]=[0,0.752,0];
+      SPOS[i]=[0.128*nx,0.752+0.128*ny,0.128*nz];
+    }else{
+      SPIV[i]=[0.520*Math.sin(az*D),0.240,0.520*Math.cos(az*D)];
+      SPOS[i]=[SPIV[i][0]+0.128*nx,SPIV[i][1]+0.128*ny,SPIV[i][2]+0.128*nz];
+    }
+  });
+  if(typeof rebuildDomePoints==='function')rebuildDomePoints();
+}
+
+function loadSharedDirCal(){
+  try{
+    const sc=JSON.parse(localStorage.getItem('dome5-dir-cal')||'null');
+    if(sc&&Array.isArray(sc.channelMap)&&sc.channelMap.length===N){
+      channelMap=sc.channelMap.map(v=>Math.max(0,Math.min(N-1,v|0)));
+      yawOffset=Number.isFinite(+sc.yawOffset)?+sc.yawOffset:0;
+      if(Array.isArray(sc.baseAngles)&&sc.baseAngles.length===N){
+        const legacyEl=!sc.cadV3&&sc.baseAngles.every((p,idx)=>idx===0?+p[1]===90:(+p[1]===55||+p[1]===45));
+        const srcAngles=legacyEl?[[0,90],[0,30],[90,30],[180,30],[270,30]]:sc.baseAngles;
+        srcAngles.forEach(([ba,be],i)=>{
+          const el=Math.max(0,Math.min(90,+be||0));
+          const az=el>=89.5?0:(((+ba+yawOffset)%360)+360)%360;
+          CFG.sensors[i]=[az,el];
+        });
+      }
+      if(Array.isArray(sc.gains)&&sc.gains.length===N)CFG.gain=sc.gains.map(g=>+g||1);
+    }
+  }catch(_){}
+  recomputeCadPositions();
+  if($('names'))$('names').innerHTML=CFG.names.map((n,i)=>`<span>${n}·C${channelMap[i]+1}</span>`).join('');
+}
+loadSharedDirCal();
+addEventListener('storage',e=>{if(e.key==='dome5-dir-cal')loadSharedDirCal()});
 
 try{const z=JSON.parse(localStorage.getItem('dome5-zero')||'null');if(Array.isArray(z)&&z.length===N&&z.every(Number.isFinite))off=z}catch(_){}
 
 /* every reading from the ESP32 ends up here */
 function applyReadings(a){
   for(let i=0;i<N;i++){
-    raw[i]=a[i];const f=CFG.adc-off[i];
-    val[i]=Math.max(0,Math.min(1,CFG.gain[i]*(a[i]-off[i])/(f>1?f:1)));
+    const hw=channelMap[i];
+    raw[i]=a[hw];const f=CFG.adc-off[hw];
+    val[i]=Math.max(0,Math.min(1,CFG.gain[i]*(a[hw]-off[hw])/(f>1?f:1)));
   }
   last=performance.now();cnt++;
   if(zeroing){
-    for(let i=0;i<N;i++)zeroing.sum[i]+=a[i];zeroing.n++;
+    for(let hw=0;hw<N;hw++)zeroing.sum[hw]+=a[hw];zeroing.n++;
     if(last>=zeroing.end){
       off=zeroing.sum.map(s=>s/zeroing.n);zeroing=null;
       try{localStorage.setItem('dome5-zero',JSON.stringify(off))}catch(_){}
@@ -168,7 +212,8 @@ if(CFG.ws)connectWS(CFG.ws);
 if(P.get('hud')==='0')$('hud').classList.add('hide');
 addEventListener('keydown',e=>{if(e.key==='h'||e.key==='H')$('hud').classList.toggle('hide')});
 $('bars').innerHTML='<div><i></i></div>'.repeat(N);const bars=[...$('bars').querySelectorAll('i')];
-$('names').innerHTML=CFG.names.map((n,i)=>`<span>S${i+1} ${n}</span>`).join('');
+loadSharedDirCal();
+$('bcal').onclick=()=>{location.href='index.html'};
 
 /* ---------- light direction ----------
    A photodiode under a diffuser reads roughly  cos(angle between sensor and light).
@@ -177,20 +222,91 @@ $('names').innerHTML=CFG.names.map((n,i)=>`<span>S${i+1} ${n}</span>`).join('');
    (about 30 deg error in a model test), so we solve for L directly with least squares,
    using only the sensors that actually see light. */
 function det3(m){return m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0])}
-function solveDir(act){
-  const A=[[0,0,0],[0,0,0],[0,0,0]],b=[0,0,0];
-  for(const i of act)for(let r=0;r<3;r++){b[r]+=S[i][r]*sm[i];for(let c=0;c<3;c++)A[r][c]+=S[i][r]*S[i][c]}
-  const d=det3(A);if(Math.abs(d)<1e-3)return null;
-  const x=[0,0,0];
-  for(let k=0;k<3;k++){const M=A.map((row,r)=>row.map((v,c)=>c===k?b[r]:v));x[k]=det3(M)/d}
-  return x;
+function getMinEl(){let m=90;for(const i of CFG.ring)m=Math.min(m,CFG.sensors[i][1]);return clamp(m,10,85)}
+/* Weighted multi-sensor angle averaging (30° floor — never rotates to 0°) */
+function solveAveragedAngle(thr){
+  let sw=0,zx=0,zz=0,cnt=0;
+  for(let i=0;i<N;i++){
+    if(sm[i]<=thr)continue;
+    const w=sm[i],ar=CFG.sensors[i][0]*D,zd=Math.max(0,90-CFG.sensors[i][1]);
+    sw+=w;zx+=w*zd*Math.sin(ar);zz+=w*zd*Math.cos(ar);cnt++;
+  }
+  if(sw<=1e-6||!cnt)return null;
+  const azx=zx/sw,azz=zz/sw,zd=Math.hypot(azx,azz),el=clamp(90-zd,getMinEl(),90);
+  const az=zd>.5?(Math.atan2(azx,azz)/D+360)%360:0;
+  return{az,el,vx:Math.cos(el*D)*Math.sin(az*D),vy:Math.sin(el*D),vz:Math.cos(el*D)*Math.cos(az*D),cnt,mag:sw/cnt};
 }
 
-/* ---------- Demo mode (only when you press "Demo"; never uses the mouse) ---------- */
+/* Cloud-cover index (0..100 %) adapted to directional photodiode inclination */
+const cloudSt={buf:[],lastT:-1e9,ref:0,pct:0,label:'No data'};
+function updateCloud(ts,mxv,mag){
+  if(mxv<=CFG.minLight){cloudSt.pct*=.95;cloudSt.label='Dark / night';return}
+  let rmx=0,rmn=1,rs=0;for(const i of CFG.ring){rmx=Math.max(rmx,sm[i]);rmn=Math.min(rmn,sm[i]);rs+=sm[i]}
+  const spread=rmx>0?(rmx-rmn)/rmx:1,ratio=sm[0]>CFG.minLight?rs/CFG.ring.length/sm[0]:0,lim=Math.max(.1,CFG.cloud*2.25);
+  const zr=Math.sin(getMinEl()*D),ir=(1+zr)*.5,rLo=zr+.04,rSp=Math.max(.06,(ir-zr)*.65);
+  const diffuse=clamp((lim-spread)/lim,0,1)*clamp((ratio-rLo)/rSp,0,1);
+  if(ts-cloudSt.lastT>=100){cloudSt.lastT=ts;cloudSt.buf.push(mag);if(cloudSt.buf.length>50)cloudSt.buf.shift();cloudSt.ref=Math.max(cloudSt.ref*.9998,mag)}
+  let fl=0;if(cloudSt.buf.length>=20){const b=cloudSt.buf,n=b.length,mid=(n-1)*.5;let sy=0,sxy=0,sxx=0;for(let k=0;k<n;k++){const x=k-mid;sy+=b[k];sxy+=x*b[k];sxx+=x*x}const m=sy/n,sl=sxx>0?sxy/sxx:0;let rss=0;for(let k=0;k<n;k++){const r=b[k]-(m+sl*(k-mid));rss+=r*r}fl=m>1e-3?clamp((Math.sqrt(rss/n)/m-.025)/.11,0,1):0}
+  const dr=cloudSt.ref>.15?clamp((clamp(1-mag/cloudSt.ref,0,1)-.1)/.5,0,1):0;
+  cloudSt.pct+=(clamp(.9*diffuse+.36*fl+.22*dr,0,1)*100-cloudSt.pct)*.06;
+  const p=cloudSt.pct;cloudSt.label=p<20?'Clear sky':p<45?'Partly cloudy':p<70?'Mostly cloudy':'Overcast';
+}
+
+/* ---------- Solar Clock Ephemeris + 3D Passing Cloud Simulation ---------- */
+let cloudSimOn=false,simOcc=0,clockFallback=false;
+const sClk={hrs:9.0,lat:13,dec:-18,az:123,el:38,vx:.66,vy:.62,vz:-.43,str:'09:00',lastTs:-1};
+const PUFFS=[[0,0,0,1,1],[-.52,-.03,.08,.76,.85],[.5,-.02,-.06,.78,.85],[-.22,.14,-.14,.72,.9],[.24,.15,.16,.7,.88]];
+const skyCl=[{x:-.9,y:1.12,z:-.2,r:.45,d:.94,s:1},{x:.6,y:1.17,z:.35,r:.39,d:.88,s:.9},{x:-1.9,y:1.14,z:-.5,r:.46,d:.95,s:1.05}];
+function calcEph(hr,latD,decD){
+  const H=(hr-12)*15*D,la=latD*D,de=decD*D;
+  const vy=Math.sin(la)*Math.sin(de)+Math.cos(la)*Math.cos(de)*Math.cos(H);
+  const vx=-Math.cos(de)*Math.sin(H),vz=Math.cos(la)*Math.sin(de)-Math.sin(la)*Math.cos(de)*Math.cos(H);
+  return{az:(Math.atan2(vx,vz)/D+360)%360,el:Math.asin(Math.max(-1,Math.min(1,vy)))/D,vx,vy,vz};
+}
+function stepClkAndClouds(ts){
+  const dt=sClk.lastTs>0?Math.min(.1,(ts-sClk.lastTs)/1000):0;sClk.lastTs=ts;
+  if(demoOn&&cloudSimOn){sClk.hrs+=dt*.16;if(sClk.hrs>17.75)sClk.hrs=6.25}
+  const ep=calcEph(sClk.hrs,sClk.lat,sClk.dec);
+  Object.assign(sClk,ep);
+  const m=Math.round((((sClk.hrs%24)+24)%24)*60)%1440;
+  sClk.str=String((m/60)|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+  if((demoOn&&cloudSimOn)||(!demoOn&&cloudSt.pct>=30)){
+    for(const cl of skyCl){
+      cl.x+=.25*cl.s*dt;cl.z+=.07*cl.s*dt;
+      if(cl.x>2.3){cl.x=-2.3;const tr=(cl.y-.33)/Math.max(.18,sClk.vy);cl.z=clamp(sClk.vz*tr,-1.4,1.4)-.64}
+    }
+  }
+}
+function rayOcc(ox,oy,oz,sx,sy,sz){
+  if(sy<=.02)return 0;let tr=1;
+  for(const cl of skyCl){
+    const t=(cl.y-oy)/Math.max(.14,sy),d=Math.hypot(ox+sx*t-cl.x,oz+sz*t-cl.z),rc=cl.r*1.28;
+    if(d<rc){const u=1-d/rc;tr*=1-cl.d*(u*u*(3-2*u))}
+  }
+  return Math.max(0,Math.min(.96,1-tr));
+}
+$('bc').onclick=()=>{
+  cloudSimOn=!cloudSimOn;$('bc').classList.toggle('on',cloudSimOn);
+  if(cloudSimOn){
+    if(!demoOn){demoOn=true;$('bd').classList.add('on')}
+    const tr=(skyCl[0].y-.33)/Math.max(.18,sClk.vy);
+    skyCl[0].x=sClk.vx*tr-.22;skyCl[0].z=sClk.vz*tr-.06;
+  }
+};
+
+/* ---------- Demo mode (only when you press "Demo" or "Cloud Sim"; never uses the mouse) ---------- */
 function demo(t){
-  const az=(t*28)%360,el=40+28*Math.sin(t*.45);
+  const az=cloudSimOn?sClk.az:(t*28)%360,el=cloudSimOn?Math.max(2,sClk.el):40+28*Math.sin(t*.45);
   const s=[Math.cos(el*D)*Math.sin(az*D),Math.sin(el*D),Math.cos(el*D)*Math.cos(az*D)];
-  for(let i=0;i<N;i++){val[i]=Math.max(0,S[i][0]*s[0]+S[i][1]*s[1]+S[i][2]*s[2]);raw[i]=NaN}
+  simOcc=cloudSimOn?rayOcc(0,.33,0,s[0],s[1],s[2]):0;
+  const isoRing=(1+Math.sin(getMinEl()*D))*.5;
+  for(let i=0;i<N;i++){
+    let r=Math.max(0,S[i][0]*s[0]+S[i][1]*s[1]+S[i][2]*s[2]);
+    if(cloudSimOn){
+      r=Math.min(1,r*(1-.94*simOcc)+(i===0?1:isoRing)*(.03+.52*simOcc));
+    }
+    val[i]=r;raw[i]=NaN;
+  }
 }
 
 
@@ -233,125 +349,229 @@ $('bv').onclick=resetView;
   },{passive:false});
 }
 
-/* ---------- renderer ---------- */
+/* ---------- renderer (Futuristic Holographic 3D CAD Dome Hemisphere) ---------- */
 const cv=$('bg'),c=cv.getContext('2d',{alpha:false});
-let W,H,dpr,pts=[],hudT=0;
+var W,H,dpr,pts=[],hudT=0;
 const est={az:0,el:0,pw:0,ok:false,approx:false,ew:0,sky:'Dark',move:'none',vx:0,vy:1,vz:0};
 const DB=6,LB=4,bk=Array.from({length:DB*LB},()=>[]);
+
+function isSolidDomeShell(x,y,z){
+  if(y<0)return false;
+  if(Math.hypot(x,z)<0.28)return false; // Ø28 mm zenith aperture
+  const elDeg=Math.asin(Math.min(1,y))/D;
+  if(elDeg>14.0&&elDeg<62.0){
+    const relAz=(((Math.atan2(x,z)/D-yawOffset)%360)+360)%360;
+    const m90=relAz%90,dist=m90>45?90-m90:m90;
+    if(dist<31.0)return false; // 4x quadrant windows (±31° x 14°..62°)
+  }
+  return true;
+}
+function rebuildDomePoints(){
+  const nCand=(typeof innerWidth!=='undefined'&&innerWidth<700)?950:1700;
+  pts=[];
+  for(let i=0;i<nCand;i++){
+    const y=(i+.5)/nCand,r=Math.sqrt(Math.max(0,1-y*y)),th=i*2.39996323;
+    const x=Math.cos(th)*r,z=Math.sin(th)*r;
+    if(isSolidDomeShell(x,y,z))pts.push([x,y,z]);
+  }
+}
 function size(){
   dpr=Math.min(devicePixelRatio||1,1.5);W=cv.width=innerWidth*dpr;H=cv.height=innerHeight*dpr;
-  const n=innerWidth<700?420:700;pts=[];
-  for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),th=i*2.399963;pts.push([Math.cos(th)*r,y,Math.sin(th)*r])}
+  rebuildDomePoints();
 }
 size();addEventListener('resize',size);
 
 function draw(ts){
   const t=ts/1000,live=ts-last<2500;
+  stepClkAndClouds(ts);
   let isDemo=false;
-  if(live){/* values already set by applyReadings */}
+  if(live){simOcc=0;/* values already set by applyReadings */}
   else if(demoOn){isDemo=true;src='demo';demo(t)}
-  else{val.fill(0);src=connected?'waiting':'idle'}
+  else{simOcc=0;val.fill(0);src=connected?'waiting':'idle'}
 
   let tot=0,mxv=0;
   for(let i=0;i<N;i++){sm[i]+=(val[i]-sm[i])*.15;tot+=sm[i];if(sm[i]>mxv)mxv=sm[i]}
+  const avg5=tot/N;
 
-  /* direction estimate (from sensors only) */
-  est.ok=false;est.approx=false;
+  /* direction estimate (weighted multi-sensor angle averaging with 30° floor) */
+  est.ok=false;est.approx=false;let estMag=0,actCnt=0;
   if(mxv>CFG.minLight){
-    const thr=Math.max(CFG.minLight,.08*mxv),act=[];
-    for(let i=0;i<N;i++)if(sm[i]>thr)act.push(i);
-    let v=act.length>=3?solveDir(act):null;
-    if(!v){ // too few sensors lit: fall back to the plain weighted average (approximate)
-      v=[0,0,0];for(let i=0;i<N;i++)for(let k=0;k<3;k++)v[k]+=sm[i]*S[i][k];est.approx=true}
-    const mag=Math.hypot(v[0],v[1],v[2]);
-    if(mag>1e-4){
-      est.vx=v[0]/mag;est.vy=v[1]/mag;est.vz=v[2]/mag;est.ok=true;
-      est.az=(Math.atan2(est.vx,est.vz)/D+360)%360;
-      est.el=Math.asin(Math.max(-1,Math.min(1,est.vy)))/D;
+    const thr=Math.max(CFG.minLight,.11*mxv);
+    const sol=solveAveragedAngle(thr);
+    if(sol){
+      est.az=sol.az;est.el=sol.el;est.vx=sol.vx;est.vy=sol.vy;est.vz=sol.vz;
+      est.ok=true;estMag=sol.mag;actCnt=sol.cnt;
     }
   }
-  est.pw=Math.min(1,mxv);
+  est.pw=Math.min(1,actCnt>=2?avg5:mxv);
+  updateCloud(ts,mxv,estMag);
 
-  /* controller signals from the presentation: (E-W)/(E+W) and diffuse-sky check */
+  /* controller signals: (E-W)/(E+W), cloud-passing -> Solar Clock fallback */
+  const occTr=(isDemo&&cloudSimOn)?simOcc:0;
+  if(!clockFallback){if((mxv>CFG.minLight||isDemo)&&(cloudSt.pct>=42||occTr>=.42))clockFallback=true}
+  else if(cloudSt.pct<32&&occTr<.25)clockFallback=false;
+  const useClk=clockFallback&&sClk.el>.5&&(mxv>CFG.minLight||isDemo);
   const E=sm[CFG.east],Wv=sm[CFG.west];
   est.ew=(E+Wv)>CFG.minLight?(E-Wv)/(E+Wv):0;
-  let rmx=0,rmn=1;for(const i of CFG.ring){rmx=Math.max(rmx,sm[i]);rmn=Math.min(rmn,sm[i])}
-  est.sky=mxv<=CFG.minLight?'Dark':((rmx-rmn)/rmx<CFG.cloud?'Diffuse (cloudy)':'Direct light');
-  est.move=est.sky==='Dark'?'none':est.sky==='Diffuse (cloudy)'?'flat':(Math.abs(est.ew)<CFG.deadband?'hold':(est.ew>0?'east':'west'));
+  est.sky=mxv<=CFG.minLight?'Dark':((cloudSt.pct>=65||clockFallback)?'Diffuse (cloudy)':'Direct light');
+  est.move=est.sky==='Dark'?'none':useClk?'clock':est.sky==='Diffuse (cloudy)'?'flat':(Math.abs(est.ew)<CFG.deadband?'hold':(est.ew>0?'east':'west'));
 
-  const gHue=(350+55*est.pw)%360;
-  c.globalCompositeOperation='source-over';c.fillStyle='#05050a';c.fillRect(0,0,W,H);
-  const X=W*.5+cam.px,Y=H*.5+cam.py,R=Math.min(W,H)*.3*cam.zoom;
-  const g=c.createRadialGradient(X,Y,R*.1,X,Y,R*2.6);
-  g.addColorStop(0,`hsla(${gHue},85%,38%,${.3+.25*est.pw})`);g.addColorStop(1,'hsla(0,0%,0%,0)');
+  c.globalCompositeOperation='source-over';c.fillStyle='#05070c';c.fillRect(0,0,W,H);
+  const X=W*.5+cam.px,Y=H*.58+cam.py,R=Math.min(W,H)*.34*cam.zoom;
+  const g=c.createRadialGradient(X,Y-R*.3,R*.08,X,Y-R*.2,R*2.5);
+  g.addColorStop(0,est.pw>.03?`hsla(${(350+55*est.pw)%360},88%,38%,${.22+.26*est.pw})`:'hsla(198,90%,32%,.22)');
+  g.addColorStop(.55,'hsla(205,85%,16%,.10)');g.addColorStop(1,'hsla(0,0%,0%,0)');
   c.fillStyle=g;c.fillRect(0,0,W,H);
   c.globalCompositeOperation='lighter';
 
-  /* camera (moved only by the mouse handlers below; no auto-rotation) */
+  /* camera projection */
   const ay=cam.yaw*D,ax=cam.pitch*D,cy=Math.cos(ay),sy=Math.sin(ay),cx=Math.cos(ax),sx=Math.sin(ax);
-  const proj=(x,y,z)=>{const x1=x*cy+z*sy,z1=-x*sy+z*cy,y2=y*cx-z1*sx,z2=y*sx+z1*cx,k=2.4/(2.4-z2);return[X+x1*R*k,Y-y2*R*k,z2,k]};
+  /* +X=East,+Y=Up,+Z=North is left-handed -> mirror X so the view is a true right-handed one (East on the LEFT when seen from the North) */
+  const proj=(x,y,z)=>{x=-x;const x1=x*cy+z*sy,z1=-x*sy+z*cy,y2=y*cx-z1*sx,z2=y*sx+z1*cx,k=2.5/(2.5-z2);return[X+x1*R*k,Y-y2*R*k,z2,k]};
+  const drawRingY=(rad,yv,st=72)=>{c.beginPath();for(let k=0;k<=st;k++){const a=(k/st)*6.283185,q=proj(Math.sin(a)*rad,yv,Math.cos(a)*rad);k?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}c.stroke()};
+  const yawRad=yawOffset*D;
 
+  /* 1. Ø116 mm Mounting Base Flange, Ø108 mm PCD, 4x M3 Tabs & Deck */
+  c.lineWidth=1.15*dpr;c.strokeStyle='hsla(195,95%,62%,.24)';drawRingY(1.16,0,72);
+  c.strokeStyle='hsla(195,90%,52%,.14)';drawRingY(1.16,-.06,72);
+  c.setLineDash([3*dpr,4*dpr]);c.strokeStyle='hsla(195,90%,65%,.16)';drawRingY(1.08,0,64);c.setLineDash([]);
+  c.strokeStyle='hsla(195,95%,60%,.16)';drawRingY(.954,.07,64);drawRingY(.14,.07,28);
+  for(let m=0;m<4;m++){
+    const a0=m*90*D+yawRad,tx=Math.sin(a0)*1.08,tz=Math.cos(a0)*1.08;
+    c.strokeStyle='hsla(195,95%,68%,.28)';c.beginPath();
+    for(let s=-8;s<=8;s++){const phi=a0+(s/8)*(Math.PI*.55),q=proj(tx+Math.sin(phi)*.14,.015,tz+Math.cos(phi)*.14);s===-8?c.moveTo(q[0],q[1]):c.lineTo(q[0],q[1])}
+    c.stroke();
+    const qb=proj(tx,.015,tz);c.fillStyle='hsla(195,100%,74%,.45)';c.beginPath();c.arc(qb[0],qb[1],2.1*dpr,0,6.283);c.fill();
+  }
+
+  /* 2. Internal Cross-Baffles (45°,135°,225°,315°) & Ø46 mm Shade Ring */
+  c.lineWidth=1.1*dpr;c.strokeStyle='hsla(195,95%,64%,.22)';drawRingY(.24,.07,32);drawRingY(.24,.752,32);
+  c.strokeStyle=`hsla(195,100%,68%,${.26+.22*sm[0]})`;c.lineWidth=1.3*dpr;drawRingY(.46,.758,48);
+  const rBS=.948,yBT=.82,rBT=Math.sqrt(rBS*rBS-yBT*yBT);
+  for(let b=0;b<4;b++){
+    const ba=(45+b*90)*D+yawRad,sa=Math.sin(ba),ca=Math.cos(ba);
+    c.strokeStyle='hsla(195,95%,65%,.25)';c.lineWidth=1.15*dpr;c.beginPath();
+    let q=proj(sa*.24,.07,ca*.24);c.moveTo(q[0],q[1]);
+    q=proj(sa*.24,yBT,ca*.24);c.lineTo(q[0],q[1]);
+    q=proj(sa*rBT,yBT,ca*rBT);c.lineTo(q[0],q[1]);
+    const e0=Math.asin(yBT/rBS),e1=Math.asin(.07/rBS);
+    for(let s=1;s<=12;s++){const e=e0+(e1-e0)*(s/12),rr=Math.cos(e)*rBS,yy=Math.sin(e)*rBS,qs=proj(sa*rr,yy,ca*rr);c.lineTo(qs[0],qs[1])}
+    q=proj(sa*.24,.07,ca*.24);c.lineTo(q[0],q[1]);c.stroke();
+  }
+
+  /* 3. Hemispherical Solid-Shell Holographic Particles */
   for(const b of bk)b.length=0;
   for(const p of pts){
-    let L=0;for(let i=0;i<N;i++){const d=p[0]*S[i][0]+p[1]*S[i][1]+p[2]*S[i][2];if(d>0)L+=sm[i]*Math.pow(d,6)}
-    L=Math.min(1,L*1.3);
-    const q=proj(p[0],p[1],p[2]);
-    let d=(q[2]+1)/2;if(p[1]<0){d*=.55;L=0}
+    let L=0;for(let i=0;i<N;i++){const d=p[0]*S[i][0]+p[1]*S[i][1]+p[2]*S[i][2];if(d>0)L+=sm[i]*Math.pow(d,5)}
+    L=Math.min(1,L*1.35);
+    const q=proj(p[0],p[1],p[2]),d=clamp((q[2]+1)/2,0,.999);
     bk[Math.min(DB-1,(d*DB)|0)*LB+Math.min(LB-1,(L*LB)|0)].push(q[0],q[1]);
   }
   for(let db=0;db<DB;db++)for(let lb=0;lb<LB;lb++){
     const a=bk[db*LB+lb];if(!a.length)continue;
-    const d=(db+.5)/DB,l=lb/(LB-1),s=(.8+d*2+l*1.4)*dpr;
-    c.fillStyle=`hsla(${(350+55*l)%360},90%,${45+d*22+l*14}%,${.12+d*.5+l*.38})`;
+    const d=(db+.5)/DB,l=lb/(LB-1),s=(.85+d*1.85+l*1.45)*dpr;
+    const hue=l<.05?196:(352+52*l)%360,sat=l<.05?85:92;
+    c.fillStyle=`hsla(${hue},${sat}%,${44+d*22+l*16}%,${.13+d*.46+l*.38})`;
     c.beginPath();for(let j=0;j<a.length;j+=2){c.moveTo(a[j]+s,a[j+1]);c.arc(a[j],a[j+1],s,0,6.283)}c.fill();
   }
 
-  /* ground ring with azimuth marks, so the sun direction can be read off */
-  c.strokeStyle=`hsla(${gHue},90%,65%,.28)`;c.lineWidth=1.2*dpr;c.beginPath();
-  for(let k=0;k<=72;k++){const a=k*5*D,q=proj(Math.sin(a),0,Math.cos(a));k?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}
-  c.stroke();
-  c.font=`${11*dpr}px system-ui,sans-serif`;c.textAlign='center';c.fillStyle='rgba(234,234,245,.4)';
-  for(const a of [0,90,180,270]){const q=proj(Math.sin(a*D)*1.14,0,Math.cos(a*D)*1.14);c.fillText(a+'°',q[0],q[1]+4*dpr)}
-
-  /* sensor nodes */
-  for(let i=0;i<N;i++){
-    const q=proj(S[i][0]*1.02,S[i][1]*1.02,S[i][2]*1.02),front=q[2]>-.15,v=sm[i];
-    const a=front?1:.3,r=(5+v*10)*dpr;
-    c.strokeStyle=`hsla(${(350+55*v)%360},95%,${60+v*20}%,${(.45+v*.5)*a})`;c.lineWidth=1.5*dpr;
-    c.beginPath();c.arc(q[0],q[1],r,0,6.283);c.stroke();
-    c.fillStyle=`hsla(${(350+55*v)%360},100%,${70+v*20}%,${(.4+v*.6)*a})`;
-    c.beginPath();c.arc(q[0],q[1],(2+v*3.5)*dpr,0,6.283);c.fill();
-    if(front){c.fillStyle=`rgba(234,234,245,${.55*a})`;c.fillText('S'+(i+1)+' '+CFG.names[i],q[0],q[1]-r-5*dpr)}
+  /* 4. Dome Rim, Ø28 mm Zenith Aperture & 4x Quadrant Window Outlines */
+  c.lineWidth=1.25*dpr;c.strokeStyle='hsla(195,95%,66%,.34)';drawRingY(1.0,0,72);
+  const vTop=sm[0];
+  c.lineWidth=(1.45+vTop)*dpr;
+  c.strokeStyle=vTop>.05?`hsla(${(355+50*vTop)%360},95%,${62+vTop*20}%,${.45+.45*vTop})`:'hsla(195,100%,70%,.45)';
+  drawRingY(.28,.960,44);
+  for(let w=0;w<4;w++){
+    const vw=sm[w+1],azC=(w*90)*D+yawRad,azL=azC-31*D,azR=azC+31*D,eB=14*D,eT=62*D;
+    c.lineWidth=(1.25+vw)*dpr;
+    c.strokeStyle=vw>.05?`hsla(${(355+50*vw)%360},95%,${60+vw*20}%,${.38+.5*vw})`:'hsla(195,95%,66%,.34)';
+    c.beginPath();
+    for(let k=0;k<=14;k++){const a=azL+(azR-azL)*(k/14),q=proj(Math.sin(a)*Math.cos(eB),Math.sin(eB),Math.cos(a)*Math.cos(eB));k?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}
+    for(let k=1;k<=12;k++){const e=eB+(eT-eB)*(k/12),q=proj(Math.sin(azR)*Math.cos(e),Math.sin(e),Math.cos(azR)*Math.cos(e));c.lineTo(q[0],q[1])}
+    for(let k=1;k<=14;k++){const a=azR-(azR-azL)*(k/14),q=proj(Math.sin(a)*Math.cos(eT),Math.sin(eT),Math.cos(a)*Math.cos(eT));c.lineTo(q[0],q[1])}
+    for(let k=1;k<=12;k++){const e=eT-(eT-eB)*(k/12),q=proj(Math.sin(azL)*Math.cos(e),Math.sin(e),Math.cos(azL)*Math.cos(e));c.lineTo(q[0],q[1])}
+    c.stroke();
   }
 
-  /* the sun: position comes from the sensors only */
-  if(est.ok){
-    const o=proj(0,0,0),q=proj(est.vx*1.45,est.vy*1.45,est.vz*1.45),h=(40+10*est.pw);
-    c.strokeStyle=`hsla(${h},100%,70%,${est.approx?.25:.5})`;c.lineWidth=1.5*dpr;c.setLineDash([4*dpr,5*dpr]);
+  c.font=`600 ${11*dpr}px system-ui,sans-serif`;c.textAlign='center';c.fillStyle='rgba(226,232,240,.55)';
+  for(const [a,lbl] of [[0,'N 0°'],[90,'E 90°'],[180,'S 180°'],[270,'W 270°']]){const q=proj(Math.sin(a*D)*1.28,-.02,Math.cos(a*D)*1.28);c.fillText(lbl,q[0],q[1]+4*dpr)}
+
+  /* 5. 5x Interior 3D BPW34 Cartridges & Pedestals at CAD Coordinates SPOS[i] */
+  for(let i=0;i<N;i++){
+    const px=SPOS[i][0],py=SPOS[i][1],pz=SPOS[i][2],pvx=SPIV[i][0],pvy=SPIV[i][1],pvz=SPIV[i][2],nx=S[i][0],ny=S[i][1],nz=S[i][2];
+    const q=proj(px,py,pz),front=q[2]>-.25,v=sm[i],al=front?1:.42,sh=v>.04?(350+55*v)%360:195;
+    const hL=Math.hypot(nx,nz),ux=hL>1e-3?nz/hL:1,uy=0,uz=hL>1e-3?-nx/hL:0;
+    const wx=ny*uz-nz*uy,wy=nz*ux-nx*uz,wz=nx*uy-ny*ux;
+    const qD=proj(pvx,.07,pvz),qP=proj(pvx,pvy,pvz),rD=Math.hypot(pvx,pvz),qH=rD>.01?proj((pvx/rD)*.14,.07,(pvz/rD)*.14):proj(0,.07,0);
+    c.strokeStyle=`hsla(${sh},90%,62%,${(.2+.35*v)*al})`;c.lineWidth=1.15*dpr;
+    c.beginPath();c.moveTo(qH[0],qH[1]);c.lineTo(qD[0],qD[1]);c.lineTo(qP[0],qP[1]);c.lineTo(q[0],q[1]);c.stroke();
+
+    const hw1=.114,hh1=.104;
+    const c0=proj(px-ux*hw1-wx*hh1,py-wy*hh1,pz-uz*hw1-wz*hh1),c1=proj(px+ux*hw1-wx*hh1,py-wy*hh1,pz+uz*hw1-wz*hh1),
+          c2=proj(px+ux*hw1+wx*hh1,py+wy*hh1,pz+uz*hw1+wz*hh1),c3=proj(px-ux*hw1+wx*hh1,py+wy*hh1,pz-uz*hw1+wz*hh1);
+    c.fillStyle=`hsla(${sh},95%,55%,${(.1+.25*v)*al})`;c.strokeStyle=`hsla(${sh},95%,${62+v*20}%,${(.42+.48*v)*al})`;
+    c.lineWidth=1.2*dpr;c.beginPath();c.moveTo(c0[0],c0[1]);c.lineTo(c1[0],c1[1]);c.lineTo(c2[0],c2[1]);c.lineTo(c3[0],c3[1]);c.closePath();c.fill();c.stroke();
+
+    const qOut=proj(px+nx*.46,py+ny*.46,pz+nz*.46);
+    c.setLineDash([2.5*dpr,3.5*dpr]);c.strokeStyle=`hsla(${sh},100%,70%,${(.2+.45*v)*al})`;c.lineWidth=(1+v*.8)*dpr;
+    c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(qOut[0],qOut[1]);c.stroke();c.setLineDash([]);
+
+    const r=(4.5+v*9.5)*dpr;
+    c.strokeStyle=`hsla(${sh},95%,${64+v*20}%,${(.42+v*.52)*al})`;c.lineWidth=1.4*dpr;
+    c.beginPath();c.arc(q[0],q[1],r,0,6.283);c.stroke();
+    c.fillStyle=`hsla(${sh},100%,${72+v*22}%,${(.45+v*.55)*al})`;
+    c.beginPath();c.arc(q[0],q[1],(2.2+v*3)*dpr,0,6.283);c.fill();
+    if(front||i===0){c.fillStyle=`rgba(241,245,249,${.8*al})`;c.fillText('S'+(i+1)+' '+CFG.names[i],q[0],q[1]-r-6*dpr)}
+  }
+
+  /* 6. Incident Sun Vector + Solar Clock Fallback + 3D Passing Clouds */
+  const showCl=(isDemo&&cloudSimOn)||(!isDemo&&cloudSt.pct>=30);
+  if(showCl||useClk){
+    const qc=proj(sClk.vx*1.48,.33+sClk.vy*1.32,sClk.vz*1.48);
+    c.strokeStyle=useClk?'hsla(268,100%,78%,.95)':'hsla(215,95%,74%,.55)';c.lineWidth=(useClk?2:1.2)*dpr;
+    c.beginPath();c.arc(qc[0],qc[1],9.5*dpr,0,6.283);c.stroke();
+    c.fillStyle='rgba(221,214,254,.95)';c.fillText(`🕒 clock ${sClk.str} (${sClk.az.toFixed(0)}°/${sClk.el.toFixed(0)}°)`,qc[0],qc[1]+19*dpr);
+  }
+  if(est.ok&&(!useClk||simOcc<.78)){
+    const dm=useClk?Math.max(.2,1-simOcc*.85):1;
+    const o=proj(0,.33,0),q=proj(est.vx*1.48,.33+est.vy*1.32,est.vz*1.48),h=(40+10*est.pw);
+    c.strokeStyle=`hsla(${h},100%,70%,${(est.approx?.28:.62)*dm})`;c.lineWidth=1.7*dpr;c.setLineDash([4*dpr,5*dpr]);
     c.beginPath();c.moveTo(o[0],o[1]);c.lineTo(q[0],q[1]);c.stroke();c.setLineDash([]);
     const sg=c.createRadialGradient(q[0],q[1],0,q[0],q[1],R*.35);
-    sg.addColorStop(0,`hsla(${h},100%,85%,${.35+.5*est.pw})`);sg.addColorStop(1,`hsla(${h},100%,60%,0)`);
+    sg.addColorStop(0,`hsla(${h},100%,85%,${(.38+.5*est.pw)*dm})`);sg.addColorStop(1,`hsla(${h},100%,60%,0)`);
     c.fillStyle=sg;c.fillRect(q[0]-R*.4,q[1]-R*.4,R*.8,R*.8);
-    c.fillStyle=`hsla(${h},100%,92%,.95)`;c.beginPath();c.arc(q[0],q[1],5*dpr,0,6.283);c.fill();
-    c.fillStyle='rgba(255,236,170,.9)';
-    c.fillText((isDemo?'demo sun ':'sun ')+(est.el>85?'':est.az.toFixed(0)+'° / ')+est.el.toFixed(0)+'°',q[0],q[1]-12*dpr);
+    c.fillStyle=`hsla(${h},100%,94%,${.95*dm})`;c.beginPath();c.arc(q[0],q[1],5.5*dpr,0,6.283);c.fill();
+    if(!useClk){c.fillStyle='rgba(255,236,170,.92)';c.fillText((isDemo?'demo sun ':'sun ')+(est.el>85?'zenith ':est.az.toFixed(0)+'° / ')+est.el.toFixed(0)+'°',q[0],q[1]-13*dpr)}
   }
-  const o=proj(0,0,0);
-  const cg=c.createRadialGradient(o[0],o[1],0,o[0],o[1],R*.4);
-  cg.addColorStop(0,'hsla(190,100%,85%,.4)');cg.addColorStop(1,'hsla(190,100%,50%,0)');
-  c.fillStyle=cg;c.fillRect(o[0]-R*.4,o[1]-R*.4,R*.8,R*.8);
+  if(showCl){
+    c.save();c.globalCompositeOperation='source-over';
+    const pfs=[];
+    for(const cl of skyCl){
+      if(Math.abs(cl.x)>2.1||Math.abs(cl.z)>1.9)continue;
+      const ef=clamp((2.1-Math.abs(cl.x))/.5,0,1);
+      for(const pf of PUFFS){const qp=proj(cl.x+pf[0]*cl.r,cl.y+pf[1]*cl.r,cl.z+pf[2]*cl.r);pfs.push({x:qp[0],y:qp[1],z:qp[2],r:cl.r*pf[3]*R*qp[3]*.7,a:pf[4]*cl.d*ef*.85})}
+    }
+    pfs.sort((a,b)=>a.z-b.z);
+    for(const p of pfs){const pg=c.createRadialGradient(p.x,p.y,p.r*.08,p.x,p.y,p.r);pg.addColorStop(0,`rgba(205,220,238,${.33*p.a})`);pg.addColorStop(.55,`rgba(90,108,136,${.24*p.a})`);pg.addColorStop(1,'rgba(30,41,59,0)');c.fillStyle=pg;c.beginPath();c.arc(p.x,p.y,p.r,0,6.283);c.fill()}
+    c.restore();c.globalCompositeOperation='lighter';
+  }
+  const o=proj(0,.07,0);
+  const cg=c.createRadialGradient(o[0],o[1],0,o[0],o[1],R*.26);
+  cg.addColorStop(0,'hsla(195,100%,76%,.34)');cg.addColorStop(1,'hsla(195,100%,50%,0)');
+  c.fillStyle=cg;c.fillRect(o[0]-R*.26,o[1]-R*.26,R*.52,R*.52);
 
   /* HUD (10 fps) */
   if(ts-hudT>100){hudT=ts;
     if(ts-hzT>1000){hz=Math.round(cnt*1000/(ts-hzT));cnt=0;hzT=ts}
+    const dAz=useClk?sClk.az:est.az,dEl=useClk?sClk.el:est.el;
     $('m').className=isDemo?'demo':'';
-    $('m').textContent=isDemo?'DEMO — not from the sensors':src==='idle'?'No sensor data':src==='waiting'?'Connected · waiting for data':'Live · '+src+' · '+hz+' Hz'+(zeroing?' · zeroing...':'');
-    $('r').textContent=est.ok?`Sun  az ${est.el>85?'—':est.az.toFixed(0)+'°'}   el ${est.el.toFixed(0)}°   peak ${(est.pw*100).toFixed(0)}%${est.approx?'  (approx)':''}`:(src==='idle'?'Connect the ESP32 (USB serial)':'Dark — no light detected');
-    $('e').textContent=`E−W error ${est.ew>=0?'+':''}${est.ew.toFixed(2)}   ·   ${est.sky}`;
-    $('t').textContent=`Tilt preview: ${est.move==='east'?'toward East':est.move==='west'?'toward West':est.move==='flat'?'near flat (cloudy)':est.move==='hold'?'hold (inside deadband)':'—'}`;
+    $('m').textContent=isDemo?(useClk?`CLOUD SIM · 🕒 Following Clock (${sClk.str})`:'DEMO — not from the sensors'):src==='idle'?'No sensor data':src==='waiting'?'Connected · waiting for data':'Live · '+src+' · '+hz+' Hz'+(zeroing?' · zeroing...':'');
+    $('r').textContent=(useClk||est.ok)?`${useClk?'Clock Sun':'Sun'}  az ${dEl>85?'—':dAz.toFixed(0)+'°'}   el ${dEl.toFixed(0)}°   peak ${(est.pw*100).toFixed(0)}%${useClk?'  (clock fallback)':est.approx?'  (approx)':''}`:(src==='idle'?'Connect the ESP32 (USB serial)':'Dark — no light detected');
+    $('e').textContent=`E−W error ${est.ew>=0?'+':''}${est.ew.toFixed(2)}   ·   ${est.sky} · ☁ ${Math.max(cloudSt.pct,occTr*82).toFixed(0)}% ${useClk?'Cloud overhead':cloudSt.label}`;
+    $('t').textContent=`Tracker: ${est.move==='clock'?`🕒 following solar clock (${sClk.str})`:est.move==='east'?'toward East':est.move==='west'?'toward West':est.move==='flat'?'near flat (cloudy)':est.move==='hold'?'hold (inside deadband)':'—'}`;
     bars.forEach((b,i)=>b.style.height=Math.max(2,sm[i]*40)+'px');
     $('raw').textContent=isDemo||src==='idle'?'':'raw: '+raw.map(v=>Number.isFinite(v)?Math.round(v):'-').join('  ');
-    try{HOOKS.onEstimate({ok:est.ok,az:est.az,el:est.el,ew:est.ew,sky:est.sky,move:est.move,peak:est.pw,demo:isDemo})}catch(err){console.warn('HOOKS.onEstimate:',err)}
+    try{HOOKS.onEstimate({ok:useClk||est.ok,az:dAz,el:dEl,ew:est.ew,sky:est.sky,move:est.move,peak:est.pw,demo:isDemo,clockMode:useClk})}catch(err){console.warn('HOOKS.onEstimate:',err)}
   }
   requestAnimationFrame(draw);
 }
