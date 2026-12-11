@@ -48,10 +48,10 @@ const int SERVO_MAX_US = 2400;
 // Safe mechanical rotation caps around 90-deg center (configurable live via CMD:SERVOLIM & saved in EEPROM)
 // Default: Base +/-65 deg [25..155] (prevents gear end-stop slam/wire twist),
 //          Tilt +/-45 deg [45..135] (prevents panel frame hitting lower servo bracket).
-int maxBaseSwing   = 65;
+int maxBaseSwing   = 90; // Base cap removed: full 0..180 deg travel
 int maxTiltSwing   = 45;
-int BASE_MIN_ANGLE = 90 - maxBaseSwing; // 25 deg
-int BASE_MAX_ANGLE = 90 + maxBaseSwing; // 155 deg
+int BASE_MIN_ANGLE = 90 - maxBaseSwing; // 0 deg
+int BASE_MAX_ANGLE = 90 + maxBaseSwing; // 180 deg
 int TILT_MIN_ANGLE = 90 - maxTiltSwing; // 45 deg
 int TILT_MAX_ANGLE = 90 + maxTiltSwing; // 135 deg
 
@@ -77,9 +77,9 @@ int webTargetTilt  = 90;
 
 // Movement settings
 const int STEP_SIZE     = 2;                    // Auto & jumper step size
-const int WEB_STEP_SIZE = 5;                    // Snappier step for website sliders
+const int WEB_STEP_SIZE = 6;                    // Snappy step for website sliders & D-pad
 const int ANGLE_DEADBAND = 2;
-const unsigned long MOVE_INTERVAL_MS  = 30;
+const unsigned long MOVE_INTERVAL_MS  = 25;
 const unsigned long MANUAL_HOLD_MS    = 1500;
 const unsigned long SENSOR_TIMEOUT_MS = 3500;
 
@@ -90,9 +90,9 @@ unsigned long lastSensorTime = 0;
 // Dome Sensor Geometry & Calibration
 const int MAX_SENSORS = 9;
 const float ADC_FULL_SCALE   = 4095.0f;
-const float MIN_LIGHT_THR    = 0.03f;
+const float MIN_LIGHT_THR    = 0.008f;          // ~33 ADC counts so indoor 4.7k BPW34 signals track cleanly
 const float CLOUD_SPREAD_THR = 0.20f;
-const float EMA_ALPHA        = 0.25f;
+const float EMA_ALPHA        = 0.28f;
 
 float SENSOR_AZ_EL[MAX_SENSORS][2] = {
   {  0.0f, 90.0f}, // Slot 0: Top (Zenith)
@@ -123,10 +123,14 @@ float sensorOffset[MAX_SENSORS] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
 float smVal[MAX_SENSORS]        = {0};
 int activeSensorCount = 5;
 bool hasSensorLock = false;
+bool pcaReady = false;
+bool udpReboundOnce = false;
 String usbBuf = "";
 String uart1Buf = "";
 unsigned long udpRxCount = 0;
+unsigned long serialRxCount = 0;
 unsigned long lastStatPrintMs = 0;
+unsigned long lastUdpAckMs = 0;
 
 void rebuildSensorNormals() {
   for (int i = 0; i < MAX_SENSORS; i++) {
@@ -169,7 +173,7 @@ void loadCalFromEEPROM() {
 }
 
 void applyServoSwingCaps(int bSwing, int tSwing) {
-  maxBaseSwing   = constrain(bSwing, 15, 85);
+  maxBaseSwing   = 90; // Base rotation uncapped (bSwing ignored; saved EEPROM value too)
   maxTiltSwing   = constrain(tSwing, 15, 60); // Hard max +/-60 deg ([30..150]) so tilt never hits 0/180 deg!
   BASE_MIN_ANGLE = 90 - maxBaseSwing;
   BASE_MAX_ANGLE = 90 + maxBaseSwing;
@@ -224,12 +228,39 @@ void moveServo(int channel, int angle) {
   else if (channel == TILT_SERVO) angle = constrain(angle, TILT_MIN_ANGLE, TILT_MAX_ANGLE);
   else angle = constrain(angle, 0, 180);
 
+  if (!pcaReady) return;
+
   int hwAngle = angle;
   if (channel == BASE_SERVO && invertBase) hwAngle = 180 - angle;
   if (channel == TILT_SERVO && invertTilt) hwAngle = 180 - angle;
 
   int pulseUs = map(hwAngle, 0, 180, SERVO_MIN_US, SERVO_MAX_US);
   pwm.setPWM(channel, 0, pulseToTicks(pulseUs));
+}
+
+// Verify PCA9685 I2C presence & wake from SLEEP (0x10) if external 5V servo supply powered on late or dipped
+bool checkAndHealPca9685() {
+  Wire.beginTransmission(0x40);
+  Wire.write((uint8_t)0x00); // MODE1 register
+  if (Wire.endTransmission() != 0) {
+    pcaReady = false;
+    return false;
+  }
+  if (Wire.requestFrom((uint8_t)0x40, (uint8_t)1) != 1) {
+    pcaReady = false;
+    return false;
+  }
+  uint8_t mode1 = Wire.read();
+  if (!pcaReady || (mode1 & 0x10) != 0) {
+    pwm.begin();
+    pwm.setPWMFreq(50);
+    delay(10);
+    pcaReady = true;
+    moveServo(BASE_SERVO, baseAngle);
+    moveServo(TILT_SERVO, tiltAngle);
+    Serial.println("#PCA9685:OK");
+  }
+  return true;
 }
 
 float det3(const float m[3][3]) {
@@ -276,6 +307,7 @@ float getMinSensorEl() {
 }
 
 /* Weighted Multi-Sensor Angle Averaging Solver (minimum elevation = directional photodiode inclination, 30 deg):
+   - Subtracts common ambient background pedestal when directional contrast exists so room lighting never swamps a beam!
    - 1 active directional photodiode -> targets its exact azimuth & 30 deg elevation (panel never rotates to 0 deg).
    - 2 or more active photodiodes -> computes the weighted average angle between them in 2D zenith-tilt space:
        * Top (90 deg) + North (0/30 deg) -> 0 deg Az, 60 deg El (smooth midpoint tilt)
@@ -283,22 +315,30 @@ float getMinSensorEl() {
        * Opposite sensors or all 5 equal -> opposing tilts cancel -> 90 deg El (flat centered) */
 bool solveSunVector(int count, float outVec[3], float &outMag) {
   outMag = 0.0f;
-  float mx = 0.0f;
-  for (int i = 0; i < count; i++) if (smVal[i] > mx) mx = smVal[i];
+  float mx = 0.0f, mn = 1.0f;
+  for (int i = 0; i < count; i++) {
+    if (smVal[i] > mx) mx = smVal[i];
+    if (smVal[i] < mn) mn = smVal[i];
+  }
   if (mx < MIN_LIGHT_THR) return false;
 
-  float thr = max(MIN_LIGHT_THR, 0.11f * mx);
-  float sumW = 0.0f, zx = 0.0f, zz = 0.0f;
+  float contrast = mx - mn;
+  bool hasGradient = (contrast > max(0.006f, 0.10f * mx));
+  float bg  = hasGradient ? (mn * 0.95f) : 0.0f;
+  float thr = hasGradient ? max(0.005f, 0.12f * (mx - bg)) : max(MIN_LIGHT_THR * 0.5f, 0.11f * mx);
+
+  float sumW = 0.0f, sumRaw = 0.0f, zx = 0.0f, zz = 0.0f;
   int actCnt = 0;
 
   for (int i = 0; i < count; i++) {
-    if (smVal[i] <= thr) continue;
-    float w = smVal[i];
+    float w = smVal[i] - bg;
+    if (w <= thr) continue;
     float azRad  = SENSOR_AZ_EL[i][0] * (PI / 180.0f);
     float zenDeg = max(0.0f, 90.0f - SENSOR_AZ_EL[i][1]); // 0 deg for Top (90), 60 deg for 30-deg sensors
-    sumW += w;
-    zx   += w * zenDeg * sinf(azRad);
-    zz   += w * zenDeg * cosf(azRad);
+    sumW   += w;
+    sumRaw += smVal[i];
+    zx     += w * zenDeg * sinf(azRad);
+    zz     += w * zenDeg * cosf(azRad);
     actCnt++;
   }
   if (sumW <= 1e-6f || actCnt == 0) return false;
@@ -314,7 +354,7 @@ bool solveSunVector(int count, float outVec[3], float &outMag) {
   outVec[0] = cosf(elRad) * sinf(azRad);
   outVec[1] = sinf(elRad);
   outVec[2] = cosf(elRad) * cosf(azRad);
-  outMag    = sumW / actCnt;
+  outMag    = sumRaw / actCnt;
   return true;
 }
 
@@ -406,7 +446,7 @@ void aimToServoAngles(float azDeg, float elDeg, int &b, int &t) {
   // Never rotate panel completely to 0 deg elevation (floor at directional photodiode inclination, 30 deg)
   float minEl = getMinSensorEl();
   float zenithDist = 90.0f - constrain(elDeg, minEl, 90.0f);
-  if (zenithDist < 7.0f) {            // Sun nearly overhead: keep current heading, lay panel flat
+  if (zenithDist < 3.5f) {            // Sun nearly overhead: keep current heading, lay panel flat
     b = baseAngle;
     t = 90;
     return;
@@ -798,36 +838,34 @@ void setup() {
   pinMode(TILT_DOWN, INPUT_PULLUP);
 
   Wire.begin();
-  if (!pwm.begin()) {
+  Wire.setClock(100000);
+  if (!checkAndHealPca9685()) {
     Serial.println("#ERR:PCA9685_NOT_FOUND Check SDA, SCL, VCC and GND!");
-  } else {
-    pwm.setPWMFreq(50);
-    delay(200);
-    moveServo(BASE_SERVO, baseAngle);
-    moveServo(TILT_SERVO, tiltAngle);
-    Serial.println("#PCA9685:OK");
   }
 
-  // Configure full IP + DNS + Gateway + Subnet so ESP32 DHCP always receives gateway 192.168.4.1
-  IPAddress apIP(192, 168, 4, 1);
-  IPAddress subnet(255, 255, 255, 0);
-  WiFi.config(apIP, apIP, apIP, subnet);
-  int apStatus = WiFi.beginAP(AP_SSID, AP_PASS);
-  delay(250);
+  if (WiFi.status() == WL_NO_MODULE) {
+    Serial.println("#ERR:WIFI_NO_MODULE Check UNO R4 WiFi ESP32-S3 firmware!");
+  } else {
+    // Use official 1-argument WiFi.config for WiFiS3 SoftAP IP override + 2000 ms stabilization before udp.begin!
+    WiFi.config(IPAddress(192, 168, 4, 1));
+    int apStatus = WiFi.beginAP(AP_SSID, AP_PASS);
+    delay(2000);
 
-  // Start UDP & HTTP listeners unconditionally (some WiFiS3 firmware versions return status != WL_AP_LISTENING)
-  udp.begin(UDP_PORT);
-  httpServer.begin();
-  Serial.print("#R4AP:STARTED status=");
-  Serial.print(apStatus);
-  Serial.print(" ssid=");
-  Serial.print(AP_SSID);
-  Serial.print(" ip=");
-  Serial.println(WiFi.localIP());
+    uint8_t udpOk = udp.begin(UDP_PORT);
+    httpServer.begin();
+    Serial.print("#R4AP:STARTED status=");
+    Serial.print(apStatus);
+    Serial.print(",udp=");
+    Serial.print(udpOk);
+    Serial.print(",ssid=");
+    Serial.print(AP_SSID);
+    Serial.print(",ip=");
+    Serial.println(WiFi.localIP());
+  }
 }
 
 void loop() {
-  // 1. Drain all queued UDP packets from ESP32 (prevents manual commands lagging behind 20 Hz sensor stream)
+  // 1. Drain all queued UDP packets from ESP32 & send lightweight "R4OK" ACK so ESP32 locks onto our exact IP
   int pktSize;
   for (int p = 0; p < 12 && (pktSize = udp.parsePacket()) > 0; p++) {
     char pkt[240];
@@ -835,22 +873,42 @@ void loop() {
     if (n > 0) {
       pkt[n] = '\0';
       udpRxCount++;
-      handlePacketLines(pkt);
+      bool isPingOrCmd = (strncmp(pkt, "PING", 4) == 0) || (strncmp(pkt, "CMD:", 4) == 0);
+      if (isPingOrCmd || (millis() - lastUdpAckMs >= 800)) {
+        lastUdpAckMs = millis();
+        IPAddress rip = udp.remoteIP();
+        uint16_t rport = udp.remotePort();
+        if (rip[0] != 0 && rport != 0) {
+          udp.beginPacket(rip, rport);
+          udp.write((const uint8_t*)"R4OK\n", 5);
+          udp.endPacket();
+        }
+      }
+      if (strncmp(pkt, "PING", 4) != 0) {
+        handlePacketLines(pkt);
+      }
     }
+  }
+
+  // Re-bind UDP socket once at 7 s if no UDP traffic arrived yet (guards against slow ESP32-S3 SoftAP boot)
+  if (!udpReboundOnce && udpRxCount == 0 && millis() > 7000) {
+    udpReboundOnce = true;
+    udp.stop();
+    udp.begin(UDP_PORT);
   }
 
   // 2. Accept commands & sensor lines over UNO R4's USB Serial, Pins D0/D1 UART (Serial1), or Direct Wi-Fi HTTP
   while (Serial.available() > 0) {
     char c = (char)Serial.read();
     if (c == '\n' || c == '\r') {
-      if (usbBuf.length() > 0) { handleIncomingPacket(usbBuf); usbBuf = ""; }
+      if (usbBuf.length() > 0) { serialRxCount++; handleIncomingPacket(usbBuf); usbBuf = ""; }
     } else if (usbBuf.length() < 240) usbBuf += c;
     else usbBuf = "";
   }
   while (Serial1.available() > 0) {
     char c = (char)Serial1.read();
     if (c == '\n' || c == '\r') {
-      if (uart1Buf.length() > 0) { handleIncomingPacket(uart1Buf); uart1Buf = ""; }
+      if (uart1Buf.length() > 0) { serialRxCount++; handleIncomingPacket(uart1Buf); uart1Buf = ""; }
     } else if (uart1Buf.length() < 240) uart1Buf += c;
     else uart1Buf = "";
   }
@@ -866,15 +924,26 @@ void loop() {
   bool manualJumper  = validJumperLR || validJumperUD;
   if (manualJumper) lastManualTime = millis();
 
-  // Periodic status heartbeat on USB Serial (ignored by sensor parser, read by Web diagnostics & Serial Monitor)
+  // Periodic 2 s PCA9685 sleep/brownout recovery + status heartbeat on USB Serial
   if (millis() - lastStatPrintMs >= 2000) {
     lastStatPrintMs = millis();
+    bool pcaOk = checkAndHealPca9685();
+    if (!pcaOk) {
+      Serial.println("#ERR:PCA9685_NOT_FOUND Check SDA, SCL, VCC and GND!");
+    } else {
+      // Refresh current PWM hold pulses every 2 s
+      moveServo(BASE_SERVO, baseAngle);
+      moveServo(TILT_SERVO, tiltAngle);
+    }
     Serial.print("#R4STAT:udp="); Serial.print(udpRxCount);
+    Serial.print(",ser="); Serial.print(serialRxCount);
+    Serial.print(",pca="); Serial.print(pcaOk ? 1 : 0);
     Serial.print(",mode="); Serial.print(manualJumper ? "JUMPER" : (webManualMode ? "MANUAL" : "AUTO"));
     Serial.print(",b="); Serial.print(baseAngle);
     Serial.print(",t="); Serial.print(tiltAngle);
     Serial.print(",tb="); Serial.print(targetBaseAngle);
-    Serial.print(",tt="); Serial.println(targetTiltAngle);
+    Serial.print(",tt="); Serial.print(targetTiltAngle);
+    Serial.print(",ip="); Serial.println(WiFi.localIP());
   }
 
   // 4. Smoothly step servos every 35 ms
